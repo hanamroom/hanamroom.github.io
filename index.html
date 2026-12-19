@@ -2,6 +2,10 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>하남교회 장소사용</title>
+<meta name="theme-color" content="#26334d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
 <script>var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
@@ -271,11 +275,9 @@ var D = (function(b){
   d.cached=true;
   return d;
 })({"title":"하남교회 장소사용","today":"","weeksAhead":26,"form":"https://docs.google.com/forms/d/e/1FAIpQLSeYAo1jtKHm4B2ppLQdRfEo7KaKFAZ_Mdr_Yag8NjT6lIZM2w/viewform","readAt":"","places":[{"key":"프라미스홀","group":"1F","label":"프라미스홀","color":"#26334d"},{"key":"유치부실","group":"B1","label":"유치부실","color":"#3b5b8c"},{"key":"유년부실","group":"B1","label":"유년부실","color":"#3b5b8c"},{"key":"초등부실","group":"B1","label":"초등부실","color":"#3b5b8c"},{"key":"소년부실","group":"B1","label":"소년부실","color":"#3b5b8c"},{"key":"써니힐 1층","group":"써니힐","label":"1층","color":"#5a7a6a"},{"key":"써니힐 2층","group":"써니힐","label":"2층","color":"#5a7a6a"},{"key":"써니힐 3층","group":"써니힐","label":"3층","color":"#5a7a6a"},{"key":"써니힐 4층","group":"써니힐","label":"4층","color":"#5a7a6a"}],"fixed":[],"common":[],"reqs":[],"problems":[],"error":""});
-// 서버 부르기. 웹 앱 주소에서는 google.script로, 따로 올린 화면에서는 API 주소(build-site.js가 넣는다)로 부른다.
-var API = window.ROOM_API || '';
-function online(){return !!API||!!(window.google&&google.script)}
+// 서버 부르기. API 주소는 build-site.js가 넣는다.
+var API = window.ROOM_API;
 function call(name,arg,ok,fail){
-  if(!API){var g=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);if(name==='getData')g.getData();else g[name](arg);return}
   var read=name==='getData', stop=new AbortController(), t=setTimeout(function(){stop.abort()},read?30000:60000);
   fetch(read?API+'?api=data':API,read?{signal:stop.signal,cache:'no-store'}:{method:'POST',body:JSON.stringify({name:name,arg:arg}),signal:stop.signal})   // 머리글을 따로 넣지 않아야 앱스크립트가 받는다
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
@@ -435,7 +437,6 @@ $('bkYes').onclick=function(){
     places:Array.from($('bkPlaces').children).filter(function(b){return b.getAttribute('aria-pressed')==='true'}).map(function(b){return b.value})};
   var no=!q.dept?'부서를 적어 주세요.':!q.why?'사용 사유를 적어 주세요.':!q.date?'날짜를 골라 주세요.':!q.places.length?'장소를 골라 주세요.':!q.start||!q.end?'시작 시간과 종료 시간을 골라 주세요.':q.end<=q.start?'종료 시간은 시작 시간보다 늦어야 합니다.':q.repeat&&$('bkEndType').value&&!q.until?'반복 종료일을 골라 주세요.':q.until&&q.until<q.date?'반복 종료일은 예약 날짜보다 빠를 수 없습니다.':'';
   if(no) return bookFail(no);
-  if(!online()) return bookFail('지금은 예약할 수 없습니다.',true);
   var key=JSON.stringify(q); q.force=warned===key;
   $('bkErr').hidden=true; bookBusy(true); gen++;
   call('bookRequest',q,function(r){
@@ -477,11 +478,11 @@ $('ask').addEventListener('click',function(e){if(Date.now()-askedAt<400){e.stopP
 $('ask').addEventListener('cancel',function(e){if($('askNo').disabled)e.preventDefault()});
 $('askNo').onclick=function(){$('ask').close()};
 $('askYes').onclick=function(){
-  if(!online()) return askFail('지금은 취소할 수 없습니다.');
   if(asking.fixed) asking.scope=$('askAfter').checked?'after':'one';
   var done=!asking.fixed?'예약을 취소했습니다.':ko(asking.on)+(asking.scope==='one'?' 하루만 취소했습니다. 나머지 반복은 그대로입니다.':'부터 반복 예약을 모두 취소했습니다.');
   askBusy(true); gen++;
   call('cancelRequest',asking,function(r){
+    if(r.ok&&asking.fixed) call('sendAlerts',{},function(){},function(){});   // 카톡은 화면을 기다리게 하지 않고 따로 보낸다. 못 보내면 1시간 안에 서버가 다시 보낸다
     gen++; $('ask').close(); D=r.data; draw();
     $('msgs').appendChild(el('p','msg'+(r.ok?' ok':''),r.ok?done:'이미 취소되었거나 내용이 바뀐 예약입니다. 표를 새로 불러왔습니다.'));
   },function(){gen++;askFail('취소하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')});
@@ -652,7 +653,7 @@ $('vWeek').onclick=function(){dayMode=false;draw()};
 var busy=false;
 function wait(on){busy=on;if(!on)$('reload').classList.remove('spin')}
 function refresh(){
-  if(busy||document.hidden||!online()) return;
+  if(busy||document.hidden) return;
   wait(true);
   var mine=gen;
   call('getData',null,function(d){wait(false);if(mine!==gen)return;D=d;if(press)redraw=true;else draw()},
