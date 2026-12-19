@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하남교회 장소사용</title>
+<link rel="preconnect" href="https://script.google.com">
+<script>var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<style>
+:root{
+ --bg:#eef1f6;--surface:#fff;--ink:#18213a;--muted:#69728c;--line:#e4e8f0;--soft:#f6f8fb;
+ --brand:#26334d;--brand-2:#34466b;
+ --fixed:#2457e6;--fixed-bg:#eef3ff;
+ --req-bg:#f2f4f8;
+ --common:#bf5257;
+ --hit:#d12f2f;--hit-bg:#ffe8e8;
+ --today:#fff8e3;--today-line:#f0ad16;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.45;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+main{max-width:1440px;margin:0 auto;padding:22px 24px 48px}
+button,a{font:inherit;-webkit-tap-highlight-color:transparent}
+button{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 16px;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){border-color:#c8cfdc}
+button[hidden]{display:none}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+
+/* 머리 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:17px;font-weight:700;margin:0;color:var(--brand)}
+.book{border:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(38,51,77,.7);transition:background .15s,transform .15s}
+.book:hover{background:var(--brand-2)}
+.book:active{transform:translateY(1px)}
+.book svg{width:18px;height:18px}
+
+/* 주 이동 */
+.weekbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}
+.wknav{display:flex;align-items:center;gap:6px}
+.arrow{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:22px;line-height:1}
+.wk{display:flex;align-items:baseline;gap:10px;min-width:0}
+#week{font-size:clamp(24px,3.2vw,34px);font-weight:800;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hint{font-size:13px;font-weight:700;color:var(--brand);background:#dfe5f1;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.sub{display:flex;align-items:center;gap:6px;min-height:30px}
+#now{min-height:30px;padding:0 12px;font-size:13px;font-weight:700;background:var(--brand);border-color:var(--brand);color:#fff;white-space:nowrap;position:relative}
+#now::after{content:"";position:absolute;inset:-8px -4px}   /* 손가락으로 누르기 쉽게 누르는 범위만 넓힌다 */
+.tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.seg{display:none;padding:4px;border-radius:999px;background:var(--hint-bg,#dfe5f1)}
+.seg button{min-height:38px;padding:0 18px;border:0;background:none;color:var(--brand);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+#save{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;white-space:nowrap}
+.tools svg{width:19px;height:19px;flex:none}
+#reload{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;background:var(--hint-bg,#dfe5f1);color:var(--brand)}
+#reload.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{color:var(--muted);font-size:13.5px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.status b{color:var(--hit);font-weight:700}
+.msg{background:var(--hit-bg);color:#a51f1f;padding:12px 14px;border-radius:12px;margin:0 0 12px;font-size:14px}
+
+/* 주간 표 */
+.board{background:var(--surface);border-radius:20px;box-shadow:0 1px 2px rgba(24,33,58,.05),0 12px 32px -18px rgba(24,33,58,.25);overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line)}
+td+td,thead th+th{border-left:1px solid var(--line)}
+thead th{position:sticky;top:0;z-index:2;background:var(--surface);padding:14px 8px 12px;font-size:15px;font-weight:700;text-align:left}
+thead th small{display:block;font-weight:500;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+thead th.today{background:var(--today);box-shadow:inset 0 3px var(--today-line)}
+thead th.today small{color:#8a6200;font-weight:700}
+thead th.we{color:var(--muted)}
+td{vertical-align:top;padding:8px;height:72px}
+td.we{background:var(--soft)}
+td.today{background:var(--today)}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+.g{width:34px;padding:0;color:#fff;font-size:12.5px;font-weight:700;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em;border-bottom-color:rgba(255,255,255,.25)}
+.p{width:112px;text-align:left;padding:12px 14px;font-size:15px;font-weight:700;position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+thead .p{z-index:3;color:var(--muted);font-size:13px;font-weight:600}
+
+/* 일정 */
+.it{position:relative;padding:6px 9px 7px 11px;margin-bottom:6px;border-radius:4px 10px 10px 4px;background:var(--req-bg);font-size:14px;line-height:1.35}
+.it:last-child{margin-bottom:0}
+.it::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px;background:var(--ink)}
+.it b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+.fixed{background:var(--fixed-bg);color:var(--fixed)}
+.fixed::before{background:var(--fixed)}
+.common{background:none;color:var(--common);font-size:12.5px;padding-top:3px;padding-bottom:3px}
+.common::before{background:currentColor;opacity:.35}
+.common b{font-weight:500;font-size:12px}
+.hit{background:var(--hit-bg);color:var(--hit)}
+.hit::before{background:var(--hit)}
+.hit.fixed{color:var(--fixed)}
+.tag{font-size:11px;font-weight:700;color:#fff;background:var(--hit);border-radius:999px;padding:1px 7px;letter-spacing:0}
+.tag.rep{background:none;color:var(--fixed);box-shadow:inset 0 0 0 1px var(--fixed)}
+
+/* 꾹 눌러 예약하기·취소하기 */
+[data-book],[data-cancel]{transition:box-shadow .45s,background .15s}
+[data-book].press{box-shadow:inset 0 0 0 3px var(--brand)}
+[data-book].ready{background:var(--hint-bg,#dfe5f1)}
+[data-cancel].press{box-shadow:inset 0 0 0 2px var(--hit)}
+[data-cancel].ready{background:var(--hit-bg)}
+@media(pointer:coarse){[data-book],[data-book] *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+.msg.ok{background:#e3f3ea;color:#1c6040}
+
+/* 취소 확인, 이미지 보기 */
+dialog{border:0;border-radius:20px;padding:24px;width:min(360px,calc(100vw - 32px));color:var(--ink);background:var(--surface);box-shadow:0 24px 60px -16px rgba(24,33,58,.5)}
+dialog::backdrop{background:rgba(24,33,58,.5)}
+dialog h2{margin:0 0 12px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+dialog p{margin:0}
+#askWhat{background:var(--req-bg);border-radius:12px;padding:12px 14px;font-size:15px;white-space:pre-line}
+#askScope{display:grid;gap:8px;margin-top:12px}
+#askScope[hidden]{display:none}
+#askScope label{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1.5px solid #cfd6e2;border-radius:12px;font-size:15px;font-weight:600}
+#askScope input{width:20px;height:20px;margin:0;accent-color:var(--hit)}
+#askErr{color:#a51f1f;font-size:14px;margin-top:10px}
+.acts{display:flex;gap:8px;margin-top:18px}
+.acts button,.acts a{flex:1;min-height:48px;display:grid;place-items:center;border-radius:999px;font-size:15px;font-weight:700;text-decoration:none}
+.acts .danger{background:var(--hit);border-color:var(--hit);color:#fff}
+.acts .main{background:var(--brand);color:#fff}
+#shot{width:min(900px,calc(100vw - 24px));padding:18px}
+#shot img{display:block;width:100%;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+
+/* 예약창 */
+#bk{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px 20px 18px;overflow:auto;overscroll-behavior:contain}
+#bk .f{display:block;margin:0 0 14px;padding:0;border:0;min-width:0}
+#bk .l{display:block;font-size:13.5px;font-weight:700;margin:0 0 6px;padding:0}
+#bk input,#bk select{display:block;width:100%;min-width:0;height:46px;padding:0 12px;border:1.5px solid #cfd6e2;border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}   /* 16px보다 작으면 아이폰이 화면을 확대한다 */
+#bk input::-webkit-date-and-time-value{text-align:left}
+#bk input:focus,#bk select:focus{outline:3px solid #8fb0ff;outline-offset:1px}
+#bk .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bkPlaces{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#bkPlaces button{min-height:44px;padding:0 4px;border:1.5px solid #cfd6e2;border-radius:12px;font-size:14px}
+#bkPlaces button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+#bk select{padding-right:36px;background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2369728c' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center/18px}
+#bk .acts{position:sticky;bottom:-18px;margin:8px -20px -18px;padding:10px 20px 18px;background:var(--surface)}   /* 화면이 작아도 버튼이 늘 보이게 */
+#bkNote{font-size:13px;color:var(--muted)}
+#bkErr{scroll-margin-bottom:90px;background:var(--hit-bg);color:#a51f1f;border-radius:12px;padding:11px 13px;margin-top:12px;font-size:14px;white-space:pre-line}
+#bkErr a{color:inherit;font-weight:700}
+#bkRepNote{font-size:13px;color:var(--muted);margin-top:8px}
+#bkRepNote b{display:block;color:var(--ink);font-size:14px}
+#bkEnds[hidden],#bkUntilBox[hidden]{display:none}
+
+
+/* 범례 */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:4px;height:16px;border-radius:2px;display:inline-block}
+
+/* 하루씩 보기 (휴대폰) */
+.days{display:none;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.days button{min-height:58px;border-radius:14px;padding:6px 0;line-height:1.2;font-size:14px;position:relative}
+.days small{display:block;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.days button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.days button[aria-pressed=true] small{color:#c9d3e8}
+.days .is-today::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--today-line)}
+.days .warn{border-color:#f2b3b3}
+.days .warn small{color:var(--hit)}
+.days .warn[aria-pressed=true]{background:var(--hit);border-color:var(--hit)}
+.days .warn[aria-pressed=true] small{color:#ffe1e1}
+.list{display:none;background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(24,33,58,.05),0 12px 32px -18px rgba(24,33,58,.25);overflow:hidden}
+.row{display:grid;grid-template-columns:112px 1fr;border-bottom:1px solid var(--line);min-height:56px}
+.row:last-child{border-bottom:0}
+.row h2{display:flex;align-items:flex-start;gap:7px;white-space:nowrap;font-size:14px;font-weight:700;margin:0;padding:14px 10px 14px 14px}
+.row h2 i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}
+.row .c{padding:9px 12px 9px 0}
+.none{display:block;color:#a3aabb;font-size:13.5px;padding-top:6px}
+
+/* 시즌 테마: 날짜를 보고 html[data-season] 을 붙인다. 일정 색(고정 파랑·겹침 빨강)은 바꾸지 않는다 */
+main{position:relative;z-index:1}
+.deco{position:absolute;left:0;right:0;top:0;height:280px;overflow:hidden;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+.deco i{position:absolute;top:-24px;display:block;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(40px,300px,0) rotate(240deg)}}
+h1{display:flex;align-items:center;gap:8px}
+.orn{display:none;flex:none;width:24px;height:24px;background:no-repeat center/contain}
+[data-season] .orn{display:block}
+#hint{background:var(--hint-bg,#dfe5f1)}
+
+/* 성탄 (12월) */
+[data-season=xmas]{--bg:#eef2f0;--brand:#1f4a3b;--brand-2:#2a6150;--hint-bg:#dbe7e1;--today:#fff6df;--today-line:#d9a21b}
+[data-season=xmas] .book{background:#b3242d;box-shadow:0 6px 16px -8px rgba(179,36,45,.7)}
+[data-season=xmas] .book:hover{background:#c5313a}
+[data-season=xmas] .deco i{border-radius:50%;background:#c3d1df}
+[data-season=xmas] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23d9a21b' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z'/></svg>")}
+
+/* 벚꽃 (3·4월) */
+[data-season=spring]{--bg:#fbf3f5;--brand:#8e3a5b;--brand-2:#a8486e;--hint-bg:#f6dce6;--today:#fff0f4;--today-line:#ec8fb0}
+[data-season=spring] .deco i{border-radius:80% 0 80% 0;background:#f5b9cb}
+[data-season=spring] .deco i:nth-child(3n){background:#f9d3df}
+[data-season=spring] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='%23f29bb8'><circle cx='12' cy='6.2' r='4'/><circle cx='17.6' cy='10.3' r='4'/><circle cx='15.4' cy='16.9' r='4'/><circle cx='8.6' cy='16.9' r='4'/><circle cx='6.4' cy='10.3' r='4'/></g><circle cx='12' cy='12' r='2.6' fill='%23ffe9a8'/></svg>")}
+
+/* 푸른 초여름 (6·7월) */
+[data-season=summer]{--bg:#edf6f1;--brand:#1f6b4a;--brand-2:#26835b;--hint-bg:#d4eadd;--today:#eaf8ef;--today-line:#45b37c}
+[data-season=summer] .deco{background:radial-gradient(circle at 92% 0,rgba(255,214,102,.35),transparent 220px)}
+[data-season=summer] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2345b37c' d='M20 3C10 3 4 8.5 4 15.5c0 1.6.3 3 .9 4.3 1.6-4.2 4.7-7.4 9.6-9.6-3.8 2.7-6.3 5.9-7.4 10.1C15.6 21.2 20 14.2 20 3z'/></svg>")}
+
+/* 여름 바닷가 (8월) */
+[data-season=beach]{--bg:#ecf5fa;--brand:#155f8f;--brand-2:#1c72aa;--hint-bg:#d3e7f3;--today:#e6f5fd;--today-line:#38a3dd}
+[data-season=beach] .deco{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'><path d='M0 10c20 0 20-8 40-8s20 8 40 8 20-8 40-8 20 8 40 8 20-8 40-8 20 8 40 8V0H0z' fill='%23bfe2f5'/><path d='M0 6c20 0 20-6 40-6s20 6 40 6 20-6 40-6 20 6 40 6 20-6 40-6 20 6 40 6V0H0z' fill='%2391cdef'/></svg>") repeat-x 0 0/240px 22px}
+[data-season=beach] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='16' cy='8' r='4.2' fill='%23f6b93b'/><path d='M1 16c2.75 0 2.75-2.2 5.5-2.2s2.75 2.2 5.5 2.2 2.75-2.2 5.5-2.2 2.75 2.2 5.5 2.2V21H1z' fill='%2338a3dd'/></svg>")}
+
+/* 낙엽 (10·11월) */
+[data-season=autumn]{--bg:#f8f3ec;--brand:#7a3b17;--brand-2:#93491d;--hint-bg:#f1dfcc;--today:#fff2e0;--today-line:#e2872c}
+[data-season=autumn] .deco i{border-radius:0 75% 0 75%;background:#e0904a}
+[data-season=autumn] .deco i:nth-child(3n){background:#c9602c}
+[data-season=autumn] .deco i:nth-child(3n+1){background:#e7b24c}
+[data-season=autumn] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23e2872c' d='M12 2l1.8 3.6 3.4-1.3-.8 3.9 3.8.4-2.6 3 2.6 2.1-4 .9.4 3.4-3.6-1.7V22h-2v-5.7L7.4 18l.4-3.4-4-.9 2.6-2.1-2.6-3 3.8-.4-.8-3.9 3.4 1.3z'/></svg>")}
+
+@media(prefers-reduced-motion:reduce){.deco i{display:none}}
+@media print{.deco{display:none}}
+
+@media(max-width:760px){
+ main{padding:16px 14px 36px}
+ .top{margin-bottom:14px}
+ .book{min-height:42px;padding:0 18px;font-size:14.5px}
+ .weekbar{gap:10px}
+ .wknav{width:100%;justify-content:space-between}
+ .wk{flex-direction:column;align-items:center;gap:4px}
+ #week{font-size:23px}
+ .tools{margin-left:0;width:100%}
+ .seg{display:flex;flex:1.15}.seg button{flex:1;padding:0 6px}
+ #save{flex:1;padding:0 8px}
+ body.day .days{display:grid}body.day .list{display:block}body.day .board{display:none}
+ table{min-width:960px}.p{width:96px}.g{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.tools,#now,.days,.book,.arrow{display:none!important}body{background:#fff}.board{box-shadow:none}}
+</style></head><body class="day"><div class="deco" id="deco" aria-hidden="true"></div><main>
+<header class="top">
+ <h1><span class="orn" aria-hidden="true"></span><span id="title"></span></h1>
+ <button class="book" id="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>예약하기</button>
+</header>
+<div class="weekbar">
+ <div class="wknav">
+  <button class="arrow" id="prev" aria-label="이전 주">‹</button>
+  <div class="wk"><span id="week" aria-live="polite"></span><span class="sub"><span id="hint"></span><button id="now">이번 주로</button></span></div>
+  <button class="arrow" id="next" aria-label="다음 주">›</button>
+ </div>
+ <div class="tools">
+  <div class="seg" role="group" aria-label="보기"><button id="vDay">하루</button><button id="vWeek">한 주</button></div>
+  <button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg><span id="saveText">이미지 저장</span></button>
+  <button id="reload" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6M20 3.6v5h-5"/></svg></button>
+ </div>
+</div>
+<p class="status"><span id="status"></span><br>장소 칸을 꾹 누르면 예약, 검은색이나 ‘반복’ 표시가 있는 예약을 꾹 누르면 취소할 수 있습니다.</p>
+<div id="msgs"></div>
+<div class="days" id="days"></div>
+<div class="list" id="list"></div>
+<div class="board" id="scroll"></div>
+<div class="legend"><span><i style="background:var(--ink)"></i>신청 예약</span><span><i style="background:var(--fixed)"></i>고정 스케줄</span><span><i style="background:var(--common);opacity:.5"></i>교구목자모임</span><span><i style="background:var(--hit)"></i>시간 겹침</span></div>
+</main>
+<dialog id="ask" aria-labelledby="askTitle"><h2 id="askTitle">취소하시겠습니까?</h2><p id="askWhat"></p>
+ <div id="askScope" role="radiogroup" aria-label="취소할 범위" hidden><label><input type="radio" name="scope" id="askOne" value="one"><span id="askOneText"></span></label><label><input type="radio" name="scope" id="askAfter" value="after"><span id="askAfterText"></span></label></div>
+ <p id="askErr" role="alert" hidden></p>
+ <div class="acts"><button id="askNo">닫기</button><button id="askYes" class="danger">예약 취소</button></div></dialog>
+<dialog id="bk" aria-labelledby="bkTitle"><h2 id="bkTitle">장소 예약</h2>
+ <label class="f"><span class="l">부서</span><input id="bkDept" maxlength="60" autocomplete="off" placeholder="예) 초등부"></label>
+ <label class="f"><span class="l">사용 사유</span><input id="bkWhy" maxlength="60" autocomplete="off" placeholder="예) 성탄 발표회 연습"></label>
+ <label class="f"><span class="l">날짜</span><input id="bkDate" type="date"></label>
+ <div class="f" role="group" aria-labelledby="bkPl"><span class="l" id="bkPl">장소 (여러 곳 선택 가능)</span><div id="bkPlaces"></div></div>
+ <div class="f two"><label><span class="l">시작 시간</span><input id="bkStart" type="time"></label><label><span class="l">종료 시간</span><input id="bkEnd" type="time"></label></div>
+ <label class="f"><span class="l">반복</span><select id="bkRep"></select></label>
+ <div class="f" id="bkEnds" hidden><div class="two"><label><span class="l">반복 종료</span><select id="bkEndType"><option value="date">날짜 지정</option><option value="">계속 반복</option></select></label><label id="bkUntilBox"><span class="l">종료일</span><input id="bkUntil" type="date"></label></div>
+  <p id="bkRepNote" aria-live="polite"></p></div>
+ <p id="bkNote">한 번에 3시간 이내로 사용해 주세요.</p><p id="bkErr" role="alert" hidden></p>
+ <div class="acts"><button id="bkNo">닫기</button><button id="bkYes" class="main">예약하기</button></div></dialog>
+<dialog id="shot" aria-labelledby="shotTitle"><h2 id="shotTitle">한 주 전체 이미지</h2><p>이미지를 꾹 눌러 사진에 저장하거나, 내려받기를 누르세요.</p>
+ <img id="shotImg" alt="한 주 장소 사용표"><div class="acts"><button id="shotNo">닫기</button><a id="shotGet" class="main">내려받기</a></div></dialog>
+<script>
+var D = (function(b){
+  var d=null;
+  try{d=JSON.parse(localStorage.getItem('room-data'))}catch(e){}
+  if(!d||!['places','fixed','common','reqs','problems'].every(function(k){return Array.isArray(d[k])})){d=b;d.empty=true}
+  d.today=new Date(Date.now()+32400000).toISOString().slice(0,10);   // 한국 날짜
+  d.cached=true;
+  return d;
+})({"title":"하남교회 장소사용","today":"","weeksAhead":26,"form":"https://docs.google.com/forms/d/e/1FAIpQLSeYAo1jtKHm4B2ppLQdRfEo7KaKFAZ_Mdr_Yag8NjT6lIZM2w/viewform","readAt":"","places":[{"key":"프라미스홀","group":"1F","label":"프라미스홀","color":"#26334d"},{"key":"유치부실","group":"B1","label":"유치부실","color":"#3b5b8c"},{"key":"유년부실","group":"B1","label":"유년부실","color":"#3b5b8c"},{"key":"초등부실","group":"B1","label":"초등부실","color":"#3b5b8c"},{"key":"소년부실","group":"B1","label":"소년부실","color":"#3b5b8c"},{"key":"써니힐 1층","group":"써니힐","label":"1층","color":"#5a7a6a"},{"key":"써니힐 2층","group":"써니힐","label":"2층","color":"#5a7a6a"},{"key":"써니힐 3층","group":"써니힐","label":"3층","color":"#5a7a6a"},{"key":"써니힐 4층","group":"써니힐","label":"4층","color":"#5a7a6a"}],"fixed":[],"common":[],"reqs":[],"problems":[],"error":""});
+// 서버 부르기. 웹 앱 주소에서는 google.script로, 따로 올린 화면에서는 API 주소(build-site.js가 넣는다)로 부른다.
+var API = window.ROOM_API || '';
+function online(){return !!API||!!(window.google&&google.script)}
+function call(name,arg,ok,fail){
+  if(!API){var g=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);if(name==='getData')g.getData();else g[name](arg);return}
+  var read=name==='getData', stop=new AbortController(), t=setTimeout(function(){stop.abort()},read?30000:60000);
+  fetch(read?API+'?api=data':API,read?{signal:stop.signal,cache:'no-store'}:{method:'POST',body:JSON.stringify({name:name,arg:arg}),signal:stop.signal})   // 머리글을 따로 넣지 않아야 앱스크립트가 받는다
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(function(r){if(!r||r.failed)throw new Error('failed');return r})
+    .finally(function(){clearTimeout(t)})
+    .then(function(r){
+      var d=read?r:r.data;
+      if(d&&!d.error) try{localStorage.setItem('room-data',JSON.stringify(d))}catch(e){}   // 다음에 켤 때 먼저 보여 줄 사본
+      setTimeout(function(){ok(r)},0);   // 화면을 그리다 난 오류를 통신 실패로 잘못 알리지 않게 따로 부른다
+    },fail);
+}
+var DAYS = ['월','화','수','목','금','토','주일'], MAX = D.weeksAhead, off = 0, day, dayMode = true;
+function nth_(iso) { return Math.floor((+iso.slice(8, 10) - 1) / 7) + 1; }
+function addDays_(iso, n) {
+  var t = new Date(iso + 'T00:00:00Z');
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+function repeatOn_(r, iso) {   // 첫 날짜와 같은 요일인 iso가 반복 r = { fixed, date, until, skip: 취소한 날짜들 }에 드는지
+  if (iso < r.date || (r.until && iso > r.until) || (r.skip && r.skip.indexOf(iso) >= 0)) return false;
+  if (r.fixed === 'biweek') return Math.round((Date.parse(iso) - Date.parse(r.date)) / 604800000) % 2 === 0;
+  if (r.fixed === 'wL') return addDays_(iso, 7).slice(5, 7) !== iso.slice(5, 7);
+  return r.fixed.charAt(0) !== 'w' || r.fixed.indexOf(String(nth_(iso))) > 0;
+}
+function $(id){return document.getElementById(id)}
+function el(tag, cls, text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function addDays(iso,n){var t=new Date(iso+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+function dow(iso){return (new Date(iso+'T00:00:00Z').getUTCDay()+6)%7}
+function md(iso){return +iso.slice(5,7)+'/'+ +iso.slice(8,10)}
+function ko(iso){return +iso.slice(5,7)+'월 '+ +iso.slice(8,10)+'일'}
+function sq(s){return s.split(' ').join('').toLowerCase()}
+function fullName(p){return p.group==='써니힐'?p.group+' '+p.label:p.label}
+day = dow(D.today);
+
+function build(mon){
+  var m={}, conflicts=0, count=0;
+  D.places.forEach(function(p){m[p.key]=DAYS.map(function(){return []})});
+  function add(k,d,x,kind,req){m[k][d].push({start:x.start,end:x.end,title:x.title,kind:kind,req:req,on:addDays(mon,d)})}   // req: 신청한 예약(취소할 수 있다)
+  function on(f){   // 시트 '고정일정' 탭: 몇째 주 / 시작일 / 종료일 / 빠지는 날짜
+    var dt=addDays(mon,f.day), nth=Math.floor((+dt.slice(8,10)-1)/7)+1;
+    if(f.weeks && f.weeks.indexOf(nth)<0) return false;
+    if(f.from && dt<f.from) return false;
+    if(f.to && dt>f.to) return false;
+    if(f.skip && f.skip.indexOf(dt)>=0) return false;
+    return true;
+  }
+  D.fixed.forEach(function(f){ if(on(f)) add(f.place,f.day,f,'fixed'); });
+  D.common.forEach(function(c){ if(!on(c)) return; D.places.forEach(function(p){add(p.key,c.day,c,'common');if((c.overlapOk||[]).indexOf(p.key)>=0){var l=m[p.key][c.day];l[l.length-1].ok=true}})});
+  D.reqs.filter(function(r){return r.fixed}).concat(D.reqs.filter(function(r){return !r.fixed})).forEach(function(r){   // 반복을 먼저 넣어야, 같은 내용의 1회 예약이 겹침으로 뜨지 않고 합쳐진다
+    var d=dow(r.date);
+    if(r.fixed){ if(!repeatOn_(r,addDays(mon,d))) return; }
+    else { if(r.date<mon || r.date>addDays(mon,6)) return; count++; }
+    if(m[r.place][d].some(function(x){return x.kind!=='req'&&x.start===r.start&&x.end===r.end&&sq(x.title)===sq(r.title)})) return;
+    add(r.place,d,r,r.fixed?'fixed':'req',r);
+  });
+  D.places.forEach(function(p){m[p.key].forEach(function(l){
+    l.sort(function(a,b){var ca=a.kind==='common',cb=b.kind==='common';return a.start<b.start?-1:a.start>b.start?1:ca!==cb?(ca?-1:1):a.end<b.end?-1:a.end>b.end?1:0});
+    for(var i=0;i<l.length;i++)for(var j=i+1;j<l.length;j++)
+      if(!l[i].ok&&!l[j].ok&&l[i].start<l[j].end&&l[j].start<l[i].end){l[i].hit=l[j].hit=true;conflicts++}
+  })});
+  return {m:m,conflicts:conflicts,count:count};
+}
+function item(x,p){
+  var e=el('div','it '+x.kind+(x.hit?' hit':'')), b=el('b','',x.start+'–'+x.end);
+  if(x.hit) b.appendChild(el('span','tag','겹침'));
+  if(x.req&&x.req.fixed) b.appendChild(el('span','tag rep','반복'));
+  e.appendChild(b);
+  e.appendChild(el('span','',x.title));
+  if(p && x.req && x.on>=D.today){   // 신청한 예약만 취소할 수 있다('고정일정' 탭의 일정과 지난 날짜는 제외)
+    e.setAttribute('data-cancel','');
+    e.cancel={place:p.key,date:x.req.date,start:x.start,end:x.end,title:x.title,fixed:x.req.fixed,until:x.req.until,skip:x.req.skip,on:x.on}; e.placeName=fullName(p);
+  }
+  return e;
+}
+// 꾹 눌러 예약하기: 0.5초 누르면 칸 색이 바뀌고, 손을 떼면 장소와 날짜가 채워진 예약창이 열린다. 밀어서 스크롤하면 취소된다.
+var press=null, redraw=false;
+function bookable(e,p,dt){ if(dt>=D.today){e.setAttribute('data-book','');e.bookAt={place:p.key,date:dt}} }   // 지난 날짜는 제외
+function endPress(){
+  if(!press) return;
+  clearTimeout(press.timer); press.el.classList.remove('press','ready'); press=null;
+  if(redraw){redraw=false;draw()}
+}
+
+// 예약창
+var pressedAt=0, endTouched=false, warned='';   // warned: 겹친다고 알려 준 예약 내용. 내용이 그대로일 때 한 번 더 누르면 겹쳐도 예약한다
+function openBook(slot){
+  var pl=slot?[slot.place]:[], dt=slot?slot.date:dayMode?addDays(D.today,-dow(D.today)+off*7+day):'';
+  if(!slot&&dt<D.today) dt='';   // '예약하기' 버튼: 보고 있는 날짜를 채우되 지난 날짜면 비워 둔다
+  $('bkWhy').value=''; $('bkStart').value=''; $('bkEnd').value=''; endTouched=false; untilTouched=false;   // 부서는 이어서 예약하기 쉽게 남겨 둔다
+  $('bkDate').value=dt; $('bkDate').min=D.today; $('bkDate').max=addDays(D.today,-dow(D.today)+MAX*7+6);
+  var box=$('bkPlaces'); box.textContent='';
+  D.places.forEach(function(p){
+    var b=el('button','',fullName(p)); b.type='button'; b.value=p.key; b.setAttribute('aria-pressed',pl.indexOf(p.key)>=0);
+    b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+    box.appendChild(b);
+  });
+  warned=''; $('bkErr').hidden=true; $('bkRep').value=''; $('bkEndType').value='date'; repDate(); bookBusy(false); pressedAt=slot?Date.now():0;
+  $('bk').showModal(); $('bk').scrollTop=0;
+}
+function bookBusy(on){$('bkYes').disabled=$('bkNo').disabled=on;$('bkYes').textContent=on?'예약하는 중':warned?'겹쳐도 예약하기':'예약하기'}
+function unwarn(){if(!warned||$('bkNo').disabled)return;warned='';$('bkErr').hidden=true;bookBusy(false)}   // 내용을 고치면 처음부터 다시 검사한다
+$('bk').addEventListener('input',unwarn); $('bkPlaces').addEventListener('click',unwarn);
+function bookFail(text,link){
+  bookBusy(false); var m=$('bkErr'); m.textContent=text; m.hidden=false;
+  if(link){var a=el('a','','구글폼으로 예약하기');a.href=D.form;a.target='_blank';a.rel='noopener';m.appendChild(document.createTextNode(' '));m.appendChild(a)}
+  m.scrollIntoView({block:'nearest'});
+}
+$('book').onclick=function(){openBook(null)};
+$('bk').addEventListener('click',function(e){if(Date.now()-pressedAt<400){e.stopPropagation();e.preventDefault()}},true);   // 꾹 눌렀다 떼는 손가락이 예약창까지 누르지 않게
+$('bk').addEventListener('cancel',function(e){if($('bkNo').disabled)e.preventDefault()});
+$('bkNo').onclick=function(){$('bk').close()};
+$('bkEnd').oninput=function(){endTouched=true};
+$('bkStart').oninput=function(){   // 종료 시간을 아직 고르지 않았으면 한 시간 뒤로 채운다
+  var t=$('bkStart').value; if(endTouched||!t) return;
+  var h=+t.slice(0,2)+1; $('bkEnd').value=h>23?'23:59':(h<10?'0':'')+h+t.slice(2,5);
+};
+// 반복: 캘린더 앱처럼 고른 날짜에 맞춰 '매주 토요일', '매월 셋째 토요일' 같은 선택지를 만든다
+var NTH=['첫째','둘째','셋째','넷째'], untilTouched=false;
+function dayName(iso){var d=dow(iso);return d===6?'주일':DAYS[d]+'요일'}
+function repDate(){   // 날짜가 바뀌면 선택지와 종료일을 다시 맞춘다
+  var dt=$('bkDate').value, s=$('bkRep'), was=s.value, o=[['','반복 안 함']];
+  if(dt){
+    var n=nth_(dt), w=dayName(dt);
+    o.push(['all','매주 '+w],['biweek','격주 '+w+' (2주마다)']);
+    if(n<5) o.push(['nth','매월 '+NTH[n-1]+' '+w]);
+    if(repeatOn_({fixed:'wL',date:dt},dt)) o.push(['wL','매월 마지막 '+w]);
+    $('bkUntil').min=dt;
+    if(!untilTouched||$('bkUntil').value<dt) $('bkUntil').value=addDays(dt,84);
+  } else o.push(['need','날짜를 먼저 골라 주세요']);
+  s.textContent=''; o.forEach(function(x){var e=el('option','',x[1]);e.value=x[0];if(x[0]==='need')e.disabled=true;s.appendChild(e)});
+  s.value=o.some(function(x){return x[0]===was})?was:'';
+  repShow();
+}
+function repMode(){
+  var v=$('bkRep').value;
+  return v==='nth'?'w'+nth_($('bkDate').value):v;
+}
+function repUntil(){return $('bkRep').value&&$('bkEndType').value?$('bkUntil').value:''}
+function repShow(){
+  var dt=$('bkDate').value, v=$('bkRep').value, u=repUntil(), m=repMode(), note=$('bkRepNote');
+  $('bkEnds').hidden=!v; $('bkUntilBox').hidden=!$('bkEndType').value;
+  note.textContent=''; if(!v) return;
+  var what=$('bkRep').selectedOptions[0].textContent.split(' (')[0], text='';
+  if(!$('bkEndType').value) text=what+', '+ko(dt)+'부터 계속';
+  else if(u>=dt){
+    var n=0; for(var i=0,x=dt;x<=u&&i<1000;i++,x=addDays(x,7)) if(repeatOn_({fixed:m,date:dt,until:u},x)) n++;
+    text=what+', '+(u.slice(0,4)!==dt.slice(0,4)?+u.slice(0,4)+'년 ':'')+ko(u)+'까지 모두 '+n+'번';
+  }
+  if(text) note.appendChild(el('b','',text));
+  note.appendChild(document.createTextNode('취소할 때는 표에서 그 예약을 꾹 누르세요. 하루만 취소할 수도 있습니다.'));
+}
+$('bkDate').addEventListener('change',repDate);
+$('bkRep').onchange=$('bkEndType').onchange=repShow;
+$('bkUntil').onchange=function(){untilTouched=true;repShow()};
+$('bkYes').onclick=function(){
+  var q={dept:$('bkDept').value.trim(),why:$('bkWhy').value.trim(),date:$('bkDate').value,start:$('bkStart').value.slice(0,5),end:$('bkEnd').value.slice(0,5),repeat:repMode(),until:repUntil(),
+    places:Array.from($('bkPlaces').children).filter(function(b){return b.getAttribute('aria-pressed')==='true'}).map(function(b){return b.value})};
+  var no=!q.dept?'부서를 적어 주세요.':!q.why?'사용 사유를 적어 주세요.':!q.date?'날짜를 골라 주세요.':!q.places.length?'장소를 골라 주세요.':!q.start||!q.end?'시작 시간과 종료 시간을 골라 주세요.':q.end<=q.start?'종료 시간은 시작 시간보다 늦어야 합니다.':q.repeat&&$('bkEndType').value&&!q.until?'반복 종료일을 골라 주세요.':q.until&&q.until<q.date?'반복 종료일은 예약 날짜보다 빠를 수 없습니다.':'';
+  if(no) return bookFail(no);
+  if(!online()) return bookFail('지금은 예약할 수 없습니다.',true);
+  var key=JSON.stringify(q); q.force=warned===key;
+  $('bkErr').hidden=true; bookBusy(true); gen++;
+  call('bookRequest',q,function(r){
+    gen++; if(r.data) D=r.data;
+    if(!r.ok){
+      var c=r.clash||[]; warned=c.length?key:''; draw();
+      return bookFail([r.error].concat(c,c.length?["그래도 예약하면 표에 '겹침'으로 표시되고, 담당자끼리 조율하게 됩니다."]:[]).join(String.fromCharCode(10)));
+    }
+    $('bk').close(); day=dow(q.date);   // 방금 예약한 날짜를 보여 준다
+    off=Math.max(0,Math.min(MAX,Math.round((Date.parse(addDays(q.date,-day))-Date.parse(addDays(D.today,-dow(D.today))))/604800000)));
+    draw(); $('msgs').appendChild(el('p','msg ok','예약했습니다. '+ko(q.date)+' ('+DAYS[day]+') '+q.start+'–'+q.end+(r.clash.length?' · 겹치는 일정이 있어 조율이 필요합니다.':'')));
+  },function(){gen++;bookFail('예약 결과를 확인하지 못했습니다. 다시 눌러도 같은 예약이 두 번 들어가지 않습니다. 계속 안 되면',true)});
+};
+document.addEventListener('pointerdown',function(e){
+  endPress();
+  var t=e.target.closest&&(e.target.closest('[data-cancel]')||e.target.closest('[data-book]'));
+  if(!t||!e.isPrimary||e.button!==0) return;
+  var me=press={el:t,slot:t.bookAt,x:e.clientX,y:e.clientY,ready:false};
+  t.classList.add('press');
+  me.timer=setTimeout(function(){me.ready=true;t.classList.add('ready');if(navigator.vibrate)navigator.vibrate(15)},500);
+});
+document.addEventListener('pointermove',function(e){if(press&&e.isPrimary&&Math.abs(e.clientX-press.x)+Math.abs(e.clientY-press.y)>12)endPress()});
+document.addEventListener('pointerup',function(e){if(!press||!e.isPrimary)return;var t=press.el,ready=press.ready,slot=press.slot;endPress();if(!ready)return;if(t.cancel)askCancel(t);else openBook(slot)});
+document.addEventListener('pointercancel',endPress);
+document.addEventListener('contextmenu',function(e){if(press)e.preventDefault()});   // 꾹 누를 때 뜨는 휴대폰 메뉴 막기
+
+// 꾹 눌러 취소하기
+var asking=null, askedAt=0, gen=0;   // gen: 취소 전에 읽기 시작한 옛 내용이 취소 뒤 화면을 덮지 않게 한다
+function askCancel(t){
+  asking=t.cancel; askedAt=Date.now();
+  $('askWhat').textContent=t.placeName+String.fromCharCode(10)+ko(asking.on)+' ('+DAYS[dow(asking.on)]+') '+asking.start+'–'+asking.end+String.fromCharCode(10)+asking.title;
+  $('askScope').hidden=!asking.fixed; $('askOne').checked=true;   // 잘못 눌러도 하루만 취소되게 한다
+  $('askOneText').textContent='이 날만 ('+ko(asking.on)+')'; $('askAfterText').textContent='이 날부터 앞으로 모두';
+  $('askErr').hidden=true; askBusy(false); $('ask').showModal();
+}
+function askBusy(on){$('askYes').disabled=$('askNo').disabled=$('askOne').disabled=$('askAfter').disabled=on;$('askYes').textContent=on?'취소하는 중':'예약 취소'}
+function askFail(text){askBusy(false);$('askErr').textContent=text;$('askErr').hidden=false}
+$('ask').addEventListener('click',function(e){if(Date.now()-askedAt<400){e.stopPropagation();e.preventDefault()}},true);   // 꾹 눌렀다 떼는 손가락이 버튼까지 누르지 않게
+$('ask').addEventListener('cancel',function(e){if($('askNo').disabled)e.preventDefault()});
+$('askNo').onclick=function(){$('ask').close()};
+$('askYes').onclick=function(){
+  if(!online()) return askFail('지금은 취소할 수 없습니다.');
+  if(asking.fixed) asking.scope=$('askAfter').checked?'after':'one';
+  var done=!asking.fixed?'예약을 취소했습니다.':ko(asking.on)+(asking.scope==='one'?' 하루만 취소했습니다. 나머지 반복은 그대로입니다.':'부터 반복 예약을 모두 취소했습니다.');
+  askBusy(true); gen++;
+  call('cancelRequest',asking,function(r){
+    gen++; $('ask').close(); D=r.data; draw();
+    $('msgs').appendChild(el('p','msg'+(r.ok?' ok':''),r.ok?done:'이미 취소되었거나 내용이 바뀐 예약입니다. 표를 새로 불러왔습니다.'));
+  },function(){gen++;askFail('취소하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')});
+};
+
+// 한 주 전체 이미지: 화면 크기와 상관없이 지금 보고 있는 주의 표를 그림으로 그린다
+function weekImage(){
+  var mon=addDays(D.today,-dow(D.today)+off*7), b=build(mon), cs=getComputedStyle(document.documentElement);
+  function v(n){return cs.getPropertyValue(n).trim()}
+  var FONT='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  var W=1640, P=40, G=40, N=124, C=(W-P*2-G-N)/7, HEAD=62, TOP=112;
+  var cv=document.createElement('canvas'), g=cv.getContext('2d');
+  function font(w,z){g.font=w+' '+z+'px '+FONT}
+  function wrap(text,max){   // 띄어쓰기에서 줄을 바꾸고, 한 낱말이 너무 길면 글자에서 자른다
+    var out=[], line='';
+    text.split(' ').forEach(function(w){
+      var t=line?line+' '+w:w;
+      if(g.measureText(t).width<=max){line=t;return}
+      if(line) out.push(line);
+      line='';
+      Array.from(w).forEach(function(ch){if(line&&g.measureText(line+ch).width>max){out.push(line);line=ch}else line+=ch});
+    });
+    if(line) out.push(line);
+    return out;
+  }
+  function box(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()}
+  function text(t,x,y,c,al){g.fillStyle=c;g.textAlign=al||'left';g.fillText(t,x,y)}
+  // 칸마다 글 줄을 먼저 나눠 줄 높이를 정한다
+  var rows=D.places.map(function(p){
+    var h=74, cells=b.m[p.key].map(function(l){
+      var sum=8, its=l.map(function(x){
+        var small=x.kind==='common'; font(small?400:500,small?13:15);
+        var lines=wrap(x.title,C-16-22), ih=small?22+lines.length*17:32+lines.length*20;
+        sum+=ih+6; return {x:x,lines:lines,h:ih,small:small};
+      });
+      h=Math.max(h,sum+2); return its;
+    });
+    return {p:p,cells:cells,h:h};
+  });
+  var H=TOP+HEAD+rows.reduce(function(a,r){return a+r.h},0)+70;
+  var k=Math.min(2,Math.sqrt(16000000/(W*H)));   // 아이폰은 약 1,600만 화소보다 큰 그림을 그리지 못한다
+  cv.width=Math.floor(W*k); cv.height=Math.floor(H*k); g.scale(k,k); g.textBaseline='middle';
+  var line=v('--line'), ink=v('--ink'), muted=v('--muted'), bot=H-70;
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  font(800,36); text(D.title,P,58,v('--brand'));
+  font(700,26); text($('week').textContent,W-P,60,ink,'right');
+  DAYS.forEach(function(n,i){
+    var x=P+G+N+C*i;
+    if(i>4){g.fillStyle=v('--soft');g.fillRect(x,TOP,C,bot-TOP)}
+    font(700,17); text(n,x+12,TOP+22,ink); font(500,15); text(md(addDays(mon,i)),x+12,TOP+44,muted);
+  });
+  var y=TOP+HEAD, spans={};
+  rows.forEach(function(r){
+    var s=spans[r.p.group]=spans[r.p.group]||{y:y,h:0,c:r.p.color}; s.h+=r.h;
+    g.fillStyle=line; g.fillRect(P+G,y,W-P*2-G,1);
+    font(700,17); text(fullName(r.p),P+G+14,y+r.h/2,ink);
+    r.cells.forEach(function(its,i){
+      var x=P+G+N+C*i+8, w=C-16, yy=y+8;
+      its.forEach(function(o){
+        var e=o.x, fixed=e.kind==='fixed';
+        var col=fixed?v('--fixed'):e.hit?v('--hit'):o.small?v('--common'):ink;
+        if(e.hit||!o.small) box(x,yy,w,o.h,6,e.hit?v('--hit-bg'):fixed?v('--fixed-bg'):v('--req-bg'));
+        g.globalAlpha=o.small&&!e.hit?.35:1; g.fillStyle=e.hit?v('--hit'):col; g.fillRect(x,yy,3,o.h); g.globalAlpha=1;
+        font(o.small?500:700,o.small?13:15); text(e.start+'–'+e.end,x+12,yy+(o.small?12:16),col);
+        if(e.hit){var tx=x+12+g.measureText(e.start+'–'+e.end).width+6;box(tx,yy+(o.small?4:7),34,18,9,v('--hit'));font(700,11);text('겹침',tx+17,yy+(o.small?13:16),'#fff','center')}
+        font(o.small?400:500,o.small?13:15);
+        o.lines.forEach(function(t,n){text(t,x+12,yy+(o.small?29+n*17:37+n*20),col)});
+        yy+=o.h+6;
+      });
+    });
+    y+=r.h;
+  });
+  Object.keys(spans).forEach(function(n){
+    var s=spans[n]; g.fillStyle=s.c; g.fillRect(P,s.y,G,s.h); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(P,s.y,G,1);
+    font(700,15); Array.from(n).forEach(function(ch,i,a){text(ch,P+G/2,s.y+s.h/2+(i-(a.length-1)/2)*19,'#fff','center')});
+  });
+  g.fillStyle=line; for(var i=0;i<8;i++) g.fillRect(P+G+N+C*i-(i===7?1:0),TOP,1,bot-TOP);
+  g.fillRect(P,TOP,W-P*2,1); g.fillRect(P,bot-1,W-P*2,1);
+  var lx=P; font(500,14);
+  [['신청 예약',ink],['고정 스케줄',v('--fixed')],['교구목자모임',v('--common')],['시간 겹침',v('--hit')]].forEach(function(q){
+    g.fillStyle=q[1]; g.fillRect(lx,bot+26,4,16); text(q[0],lx+11,bot+34,muted); lx+=11+g.measureText(q[0]).width+22;
+  });
+  text(D.readAt+' 기준',W-P,bot+34,muted,'right');
+  return {url:cv.toDataURL('image/png'),name:D.title.split(' ').join('_')+'_'+mon.slice(5)+'_'+addDays(mon,6).slice(5)+'.png'};
+}
+function blobUrl(u){   // data 주소 → 내려받기용 주소
+  var s=atob(u.split(',')[1]), a=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i);
+  return URL.createObjectURL(new Blob([a],{type:'image/png'}));
+}
+$('save').onclick=function(){
+  if(D.error){$('msgs').appendChild(el('p','msg','예약을 모두 읽지 못해 이미지를 만들지 않았습니다. 새로고침한 뒤 다시 눌러 주세요.'));return}
+  var bt=$('save'), all=$('scroll').textContent+$('week').textContent+D.title+D.readAt+'기준신청예약고정스케줄교구목자모임시간겹침';
+  bt.disabled=true; $('saveText').textContent='만드는 중';
+  var fonts=document.fonts?Promise.all([400,500,700,800].map(function(w){return document.fonts.load(w+' 16px "Pretendard Variable"',all)})).catch(function(){}):null;
+  Promise.race([fonts,new Promise(function(r){setTimeout(r,3000)})]).then(function(){   // 글꼴이 늦으면 휴대폰 기본 글꼴로 그린다
+    var im=weekImage(), a=$('shotGet');
+    if(a.href.indexOf('blob:')===0) URL.revokeObjectURL(a.href);
+    a.href=blobUrl(im.url); a.download=im.name;
+    if(matchMedia('(pointer:coarse)').matches){$('shotImg').src=im.url;$('shot').showModal()}   // 휴대폰: 카톡 안에서는 내려받기가 막힐 수 있어 그림을 보여 준다
+    else a.click();
+  }).catch(function(){$('msgs').appendChild(el('p','msg','이미지를 만들지 못했습니다. 다시 눌러 주세요.'))})
+    .then(function(){bt.disabled=!!D.cached;$('saveText').textContent='이미지 저장'});
+};
+$('shotNo').onclick=function(){$('shot').close()};
+
+function draw(){
+  var thisMon=addDays(D.today,-dow(D.today)), mon=addDays(thisMon,off*7), sun=addDays(mon,6), b=build(mon);
+  document.title=D.title; $('title').textContent=D.title;
+  $('week').textContent=ko(mon)+' – '+(mon.slice(5,7)===sun.slice(5,7)?+sun.slice(8,10)+'일':ko(sun));
+  $('hint').textContent=off===0?'이번 주':off===1?'다음 주':off+'주 뒤';
+  $('prev').disabled=off===0; $('next').disabled=off===MAX; $('now').hidden=off===0;
+  if($('saveText').textContent!=='만드는 중') $('save').disabled=!!D.cached;   // 옛 내용으로 이미지를 만들지 않게
+  document.body.className=dayMode?'day':'';
+  $('vDay').setAttribute('aria-pressed',dayMode); $('vWeek').setAttribute('aria-pressed',!dayMode);
+  var st=$('status'); st.textContent='';
+  if(!D.error){
+    st.appendChild(document.createTextNode(D.empty?(D.stale?'예약을 불러오지 못했습니다':'예약 불러오는 중'):'신청 예약 '+b.count+'건'));
+    if(b.conflicts){st.appendChild(document.createTextNode(', '));st.appendChild(el('b','','시간 겹침 '+b.conflicts+'건'))}
+    st.appendChild(document.createTextNode(D.empty?'':D.cached?' · 최신 내용 확인 중':' · '+D.readAt+' 기준'));
+  }
+
+  var ms=$('msgs'); ms.textContent='';
+  if(D.error) ms.appendChild(el('p','msg',D.error+' 아래 표에는 신청 예약이 빠져 있습니다.'));
+  if(D.stale) ms.appendChild(el('p','msg','새 내용을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'));
+  if(D.problems.length) ms.appendChild(el('p','msg','확인이 필요해 표에 나오지 않는 신청이 있습니다. 시트 '+D.problems.join(', ')));
+
+  var t=el('table'), h=el('thead'), tr=el('tr');
+  var g0=el('th','g'); g0.setAttribute('aria-hidden','true'); g0.style.background='var(--surface)'; tr.appendChild(g0);
+  tr.appendChild(el('th','p','장소'));
+  DAYS.forEach(function(n,i){var dt=addDays(mon,i),th=el('th',(dt===D.today?'today':'')+(i>4?' we':''),n);th.scope='col';th.appendChild(el('small','',md(dt)+(dt===D.today?' 오늘':'')));tr.appendChild(th)});
+  h.appendChild(tr); t.appendChild(h);
+  var body=el('tbody'), last='';
+  D.places.forEach(function(p){
+    var r=el('tr');
+    if(p.group!==last){var g=el('th','g',p.group);g.rowSpan=D.places.filter(function(q){return q.group===p.group}).length;g.style.background=p.color;r.appendChild(g);last=p.group}
+    var th=el('th','p',fullName(p));th.scope='row';r.appendChild(th);
+    b.m[p.key].forEach(function(l,i){var c=el('td',addDays(mon,i)===D.today?'today':i>4?'we':'');l.forEach(function(x){c.appendChild(item(x,p))});bookable(c,p,addDays(mon,i));r.appendChild(c)});
+    body.appendChild(r);
+  });
+  t.appendChild(body); $('scroll').textContent=''; $('scroll').appendChild(t);
+
+  var ds=$('days'); ds.textContent='';
+  DAYS.forEach(function(n,i){
+    var dt=addDays(mon,i), hit=D.places.some(function(p){return b.m[p.key][i].some(function(x){return x.hit})});
+    var bt=el('button',(hit?'warn ':'')+(dt===D.today?'is-today':''),n);bt.appendChild(el('small','',md(dt)));
+    bt.setAttribute('aria-pressed',i===day);
+    bt.setAttribute('aria-label',n+' '+md(dt)+(dt===D.today?' 오늘':'')+(hit?' 시간 겹침 있음':''));
+    bt.onclick=function(){day=i;draw()};ds.appendChild(bt);
+  });
+  var li=$('list'); li.textContent='';
+  D.places.forEach(function(p){
+    var r=el('div','row'),c=el('div','c'),l=b.m[p.key][day],h2=el('h2'),dot=el('i');
+    dot.style.background=p.color; h2.appendChild(dot); h2.appendChild(document.createTextNode(fullName(p)));
+    r.appendChild(h2);
+    l.forEach(function(x){c.appendChild(item(x,p))});
+    if(!l.length)c.appendChild(el('span','none',D.empty?(D.stale?'확인하지 못함':'불러오는 중'):'비어 있음'));
+    r.appendChild(c);
+    bookable(r,p,addDays(mon,day));
+    li.appendChild(r);
+  });
+}
+$('prev').onclick=function(){if(off>0)off--;draw()};
+$('next').onclick=function(){if(off<MAX)off++;draw()};
+$('now').onclick=function(){off=0;day=dow(D.today);draw()};
+$('vDay').onclick=function(){dayMode=true;draw()};
+$('vWeek').onclick=function(){dayMode=false;draw()};
+var busy=false;
+function wait(on){busy=on;if(!on)$('reload').classList.remove('spin')}
+function refresh(){
+  if(busy||document.hidden||!online()) return;
+  wait(true);
+  var mine=gen;
+  call('getData',null,function(d){wait(false);if(mine!==gen)return;D=d;if(press)redraw=true;else draw()},
+    function(){wait(false);D.stale=true;draw()});
+}
+$('reload').onclick=function(){$('reload').classList.add('spin');refresh();if(!busy)wait(false)};   // 직접 눌렀을 때만 아이콘이 돈다(15초마다 하는 자동 확인은 조용히)
+setInterval(refresh,15000);
+document.addEventListener('visibilitychange',refresh);
+(function(){   // 시즌 테마: 12월 성탄 / 3·4월 벚꽃 / 6·7월 초여름 / 8월 바닷가 / 10·11월 낙엽 / 나머지 기본
+  var mo=+D.today.slice(5,7);
+  var s=mo===12?'xmas':(mo===3||mo===4)?'spring':(mo===6||mo===7)?'summer':mo===8?'beach':(mo===10||mo===11)?'autumn':'';
+  if(!s) return;
+  document.documentElement.setAttribute('data-season',s);
+  var n={xmas:18,spring:12,autumn:9}[s]||0, box=$('deco');
+  for(var i=0;i<n;i++){
+    var p=document.createElement('i'), z=s==='xmas'?4+Math.random()*5:9+Math.random()*6;
+    p.style.left=(Math.random()*100)+'%'; p.style.width=p.style.height=z.toFixed(1)+'px';
+    p.style.opacity=(.45+Math.random()*.4).toFixed(2);
+    p.style.animationDuration=(11+Math.random()*9).toFixed(1)+'s'; p.style.animationDelay=(-Math.random()*18).toFixed(1)+'s';
+    box.appendChild(p);
+  }
+})();
+draw();
+if(D.cached) refresh();
+</script></body></html>
