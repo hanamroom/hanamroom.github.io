@@ -172,7 +172,8 @@ main{position:relative;z-index:1}
 .deco i{position:absolute;top:-24px;display:block;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(40px,300px,0) rotate(240deg)}}
 h1{display:flex;align-items:center;gap:8px}
-.orn{display:none;flex:none;width:24px;height:24px;background:no-repeat center/contain}
+.dove{flex:none;width:28px;height:26px}   /* 교회 CI의 비둘기. 계절 색을 따라간다 */
+.orn{display:none;flex:none;width:20px;height:20px;background:no-repeat center/contain}
 [data-season] .orn{display:block}
 #hint{background:var(--hint-bg,#dfe5f1)}
 
@@ -227,7 +228,7 @@ h1{display:flex;align-items:center;gap:8px}
 @media print{.tools,#now,.days,.book,.arrow{display:none!important}body{background:#fff}.board{box-shadow:none}}
 </style></head><body class="day"><div class="deco" id="deco" aria-hidden="true"></div><main>
 <header class="top">
- <h1><span class="orn" aria-hidden="true"></span><span id="title"></span></h1>
+ <h1><svg class="dove" viewBox="920 195 750 705" fill="currentColor" aria-hidden="true"><path d="M1010 600C1030 560 1075 548 1113 577C1150 604 1190 590 1235 552C1290 505 1345 465 1390 443C1470 408 1570 403 1656 433C1610 437 1570 475 1530 530C1475 610 1400 672 1298 700C1350 785 1450 845 1583 888C1330 905 1130 830 1055 635C1045 610 1030 597 1010 600Z"/><path d="M1152 205C1135 250 1100 280 1050 303C1000 326 965 347 945 390C920 445 935 520 963 578L968 578C970 540 1000 512 1050 484C1110 450 1140 390 1148 325C1120 360 1085 388 1038 416C1110 365 1165 290 1155 205Z"/></svg><span id="title"></span><span class="orn" aria-hidden="true"></span></h1>
  <button class="book" id="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>예약하기</button>
 </header>
 <div class="weekbar">
