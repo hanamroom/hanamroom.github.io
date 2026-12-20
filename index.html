@@ -243,7 +243,7 @@ h1{display:flex;align-items:center;gap:8px}
   <button id="reload" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6M20 3.6v5h-5"/></svg></button>
  </div>
 </div>
-<p class="status"><span id="status"></span><br>장소 칸을 꾹 누르면 예약, 검은색이나 ‘반복’ 표시가 있는 예약을 꾹 누르면 취소할 수 있습니다.</p>
+<p class="status"><span id="status"></span><br>장소 칸의 빈 곳을 꾹 누르면 예약, 예약이나 고정 일정을 꾹 누르면 취소할 수 있습니다.</p>
 <div id="msgs"></div>
 <div class="days" id="days"></div>
 <div class="list" id="list"></div>
@@ -316,7 +316,7 @@ day = dow(D.today);
 function build(mon){
   var m={}, conflicts=0, count=0;
   D.places.forEach(function(p){m[p.key]=DAYS.map(function(){return []})});
-  function add(k,d,x,kind,req){m[k][d].push({start:x.start,end:x.end,title:x.title,kind:kind,req:req,on:addDays(mon,d)})}   // req: 신청한 예약(취소할 수 있다)
+  function add(k,d,x,kind,req,fix){m[k][d].push({start:x.start,end:x.end,title:x.title,kind:kind,req:req,fix:fix,on:addDays(mon,d)})}   // req: 신청한 예약, fix: '고정일정' 탭의 일정(둘 다 취소할 수 있다)
   function on(f){   // 시트 '고정일정' 탭: 몇째 주 / 시작일 / 종료일 / 빠지는 날짜
     var dt=addDays(mon,f.day), nth=Math.floor((+dt.slice(8,10)-1)/7)+1;
     if(f.weeks && f.weeks.indexOf(nth)<0) return false;
@@ -325,7 +325,7 @@ function build(mon){
     if(f.skip && f.skip.indexOf(dt)>=0) return false;
     return true;
   }
-  D.fixed.forEach(function(f){ if(on(f)) add(f.place,f.day,f,'fixed'); });
+  D.fixed.forEach(function(f){ if(on(f)) add(f.place,f.day,f,'fixed',null,f); });
   D.common.forEach(function(c){ if(!on(c)) return; D.places.forEach(function(p){add(p.key,c.day,c,'common');if((c.overlapOk||[]).indexOf(p.key)>=0){var l=m[p.key][c.day];l[l.length-1].ok=true}})});
   D.reqs.filter(function(r){return r.fixed}).concat(D.reqs.filter(function(r){return !r.fixed})).forEach(function(r){   // 반복을 먼저 넣어야, 같은 내용의 1회 예약이 겹침으로 뜨지 않고 합쳐진다
     var d=dow(r.date);
@@ -347,9 +347,10 @@ function item(x,p){
   if(x.req&&x.req.fixed) b.appendChild(el('span','tag rep','반복'));
   e.appendChild(b);
   e.appendChild(el('span','',x.title));
-  if(p && x.req && x.on>=D.today){   // 신청한 예약만 취소할 수 있다('고정일정' 탭의 일정과 지난 날짜는 제외)
+  if(p && (x.req||x.fix) && x.on>=D.today){   // 신청한 예약과 고정 일정을 취소할 수 있다(교구목자모임과 지난 날짜는 제외)
     e.setAttribute('data-cancel','');
-    e.cancel={place:p.key,date:x.req.date,start:x.start,end:x.end,title:x.title,fixed:x.req.fixed,until:x.req.until,skip:x.req.skip,on:x.on}; e.placeName=fullName(p);
+    e.cancel=x.fix?{src:'fixed',place:p.key,start:x.start,end:x.end,title:x.title,weeks:x.fix.weeks,from:x.fix.from,to:x.fix.to,skip:x.fix.skip,fixed:'all',on:x.on}
+      :{place:p.key,date:x.req.date,start:x.start,end:x.end,title:x.title,fixed:x.req.fixed,until:x.req.until,skip:x.req.skip,on:x.on}; e.placeName=fullName(p);
   }
   return e;
 }
@@ -480,7 +481,7 @@ $('ask').addEventListener('cancel',function(e){if($('askNo').disabled)e.preventD
 $('askNo').onclick=function(){$('ask').close()};
 $('askYes').onclick=function(){
   if(asking.fixed) asking.scope=$('askAfter').checked?'after':'one';
-  var done=!asking.fixed?'예약을 취소했습니다.':ko(asking.on)+(asking.scope==='one'?' 하루만 취소했습니다. 나머지 반복은 그대로입니다.':'부터 반복 예약을 모두 취소했습니다.');
+  var done=!asking.fixed?'예약을 취소했습니다.':ko(asking.on)+(asking.scope==='one'?' 하루만 취소했습니다. 나머지 반복은 그대로입니다.':'부터 모두 취소했습니다.');
   askBusy(true); gen++;
   call('cancelRequest',asking,function(r){
     if(r.ok&&asking.fixed) call('sendAlerts',{},function(){},function(){});   // 카톡은 화면을 기다리게 하지 않고 따로 보낸다. 못 보내면 1시간 안에 서버가 다시 보낸다
