@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-dove-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
-<script>var ROOM_VER='b66ab9a79e5c';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
+<script>var ROOM_VER='4186f99a56c7';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -344,7 +344,8 @@ function build(mon){
 function item(x,p){
   var e=el('div','it '+x.kind+(x.hit?' hit':'')), b=el('b','',x.start+'–'+x.end);
   if(x.hit) b.appendChild(el('span','tag','겹침'));
-  if(x.req&&x.req.fixed) b.appendChild(el('span','tag rep','반복'));
+  var until=x.req?x.req.fixed&&x.req.until:x.fix&&x.fix.to;   // 반복은 파란색으로 알 수 있으니, 끝나는 날이 있을 때만 그 날짜를 적는다
+  if(until){var t=el('span','tag rep',md(until));t.title=ko(until)+'까지 반복';b.appendChild(t)}
   e.appendChild(b);
   e.appendChild(el('span','',x.title));
   if(p && (x.req||x.fix) && x.on>=D.today){   // 신청한 예약과 고정 일정을 취소할 수 있다(교구목자모임과 지난 날짜는 제외)
