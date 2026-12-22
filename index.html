@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-dove-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
-<script>var ROOM_VER='a0994d34b184';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
+<script>var ROOM_VER='f7bbe24252bc';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -56,7 +56,7 @@ h1{font-size:17px;font-weight:700;margin:0;color:var(--brand)}
 #reload{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;background:var(--hint-bg,#dfe5f1);color:var(--brand)}
 #reload.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.status{color:var(--muted);font-size:13.5px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.status{color:#5b647b;font-size:13.5px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
 .status b{color:var(--hit);font-weight:700}
 .msg{background:var(--hit-bg);color:#a51f1f;padding:12px 14px;border-radius:12px;margin:0 0 12px;font-size:14px}
 
@@ -143,7 +143,7 @@ dialog p{margin:0}
 
 
 /* 범례 */
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;width:fit-content;margin-top:16px;padding:10px 16px;border-radius:14px;background:var(--surface);font-size:13px;color:var(--muted)}   /* 풍경 위에서도 읽히게 흰 바탕을 둔다 */
 .legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{width:4px;height:16px;border-radius:2px;display:inline-block}
 
@@ -166,46 +166,26 @@ dialog p{margin:0}
 .row .c{padding:9px 12px 9px 0}
 .none{display:block;color:#a3aabb;font-size:13.5px;padding-top:6px}
 
-/* 시즌 테마: 날짜를 보고 html[data-season] 을 붙인다. 일정 색(고정 파랑·겹침 빨강)은 바꾸지 않는다 */
+/* 시즌 테마: 날짜를 보고 html[data-season] 을 붙인다. 카드뉴스 앱(app/seasons.css)과 색과 모양이 같다. 일정 색(고정 파랑·겹침 빨강)은 바꾸지 않는다 */
 main{position:relative;z-index:1}
-.deco{position:absolute;left:0;right:0;top:0;height:280px;overflow:hidden;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
-.deco i{position:absolute;top:-24px;display:block;animation:fall linear infinite}
-@keyframes fall{to{transform:translate3d(40px,300px,0) rotate(240deg)}}
 h1{display:flex;align-items:center;gap:8px}
 .dove{flex:none;width:28px;height:26px}   /* 교회 CI의 비둘기. 계절 색을 따라간다 */
-.orn{display:none;flex:none;width:20px;height:20px;background:no-repeat center/contain}
-[data-season] .orn{display:block}
-#hint{background:var(--hint-bg,#dfe5f1)}
-
-/* 성탄 (12월) */
-[data-season=xmas]{--bg:#eef2f0;--brand:#1f4a3b;--brand-2:#2a6150;--hint-bg:#dbe7e1;--today:#fff6df;--today-line:#d9a21b}
-[data-season=xmas] .book{background:#b3242d;box-shadow:0 6px 16px -8px rgba(179,36,45,.7)}
-[data-season=xmas] .book:hover{background:#c5313a}
-[data-season=xmas] .deco i{border-radius:50%;background:#c3d1df}
-[data-season=xmas] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23d9a21b' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.2l7.1-.6z'/></svg>")}
-
-/* 벚꽃 (3·4월) */
-[data-season=spring]{--bg:#fbf3f5;--brand:#8e3a5b;--brand-2:#a8486e;--hint-bg:#f6dce6;--today:#fff0f4;--today-line:#ec8fb0}
-[data-season=spring] .deco i{border-radius:80% 0 80% 0;background:#f5b9cb}
-[data-season=spring] .deco i:nth-child(3n){background:#f9d3df}
-[data-season=spring] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><g fill='%23f29bb8'><circle cx='12' cy='6.2' r='4'/><circle cx='17.6' cy='10.3' r='4'/><circle cx='15.4' cy='16.9' r='4'/><circle cx='8.6' cy='16.9' r='4'/><circle cx='6.4' cy='10.3' r='4'/></g><circle cx='12' cy='12' r='2.6' fill='%23ffe9a8'/></svg>")}
-
-/* 푸른 초여름 (6·7월) */
-[data-season=summer]{--bg:#edf6f1;--brand:#1f6b4a;--brand-2:#26835b;--hint-bg:#d4eadd;--today:#eaf8ef;--today-line:#45b37c}
-[data-season=summer] .deco{background:radial-gradient(circle at 92% 0,rgba(255,214,102,.35),transparent 220px)}
-[data-season=summer] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2345b37c' d='M20 3C10 3 4 8.5 4 15.5c0 1.6.3 3 .9 4.3 1.6-4.2 4.7-7.4 9.6-9.6-3.8 2.7-6.3 5.9-7.4 10.1C15.6 21.2 20 14.2 20 3z'/></svg>")}
-
-/* 여름 바닷가 (8월) */
-[data-season=beach]{--bg:#ecf5fa;--brand:#155f8f;--brand-2:#1c72aa;--hint-bg:#d3e7f3;--today:#e6f5fd;--today-line:#38a3dd}
-[data-season=beach] .deco{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'><path d='M0 10c20 0 20-8 40-8s20 8 40 8 20-8 40-8 20 8 40 8 20-8 40-8 20 8 40 8V0H0z' fill='%23bfe2f5'/><path d='M0 6c20 0 20-6 40-6s20 6 40 6 20-6 40-6 20 6 40 6 20-6 40-6 20 6 40 6V0H0z' fill='%2391cdef'/></svg>") repeat-x 0 0/240px 22px}
-[data-season=beach] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='16' cy='8' r='4.2' fill='%23f6b93b'/><path d='M1 16c2.75 0 2.75-2.2 5.5-2.2s2.75 2.2 5.5 2.2 2.75-2.2 5.5-2.2 2.75 2.2 5.5 2.2V21H1z' fill='%2338a3dd'/></svg>")}
-
-/* 낙엽 (10·11월) */
-[data-season=autumn]{--bg:#f8f3ec;--brand:#7a3b17;--brand-2:#93491d;--hint-bg:#f1dfcc;--today:#fff2e0;--today-line:#e2872c}
-[data-season=autumn] .deco i{border-radius:0 75% 0 75%;background:#e0904a}
-[data-season=autumn] .deco i:nth-child(3n){background:#c9602c}
-[data-season=autumn] .deco i:nth-child(3n+1){background:#e7b24c}
-[data-season=autumn] .orn{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23e2872c' d='M12 2l1.8 3.6 3.4-1.3-.8 3.9 3.8.4-2.6 3 2.6 2.1-4 .9.4 3.4-3.6-1.7V22h-2v-5.7L7.4 18l.4-3.4-4-.9 2.6-2.1-2.6-3 3.8-.4-.8-3.9 3.4 1.3z'/></svg>")}
+#hint{background:var(--hint-bg)}
+.deco{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--scene)}
+.deco svg{position:absolute;left:0;bottom:0;width:100%;height:34%}
+.deco .water,[data-season=beach] .deco .land{display:none}
+[data-season=beach] .deco .water{display:block}
+.deco i{position:absolute;top:-24px;display:block;animation:fall linear infinite}   /* 성탄 눈, 봄 꽃잎, 가을 낙엽만 내린다 */
+@keyframes fall{to{transform:translate3d(48px,105vh,0) rotate(260deg)}}
+:root{--hint-bg:#e3e9f0;--scene:linear-gradient(160deg,#fbf8f3 0%,#f3f3f2 50%,#e6ebf1 100%);--l1:rgba(201,184,164,.1);--l2:rgba(91,126,168,.26)}
+[data-season=xmas]{--bg:#ebf1ed;--brand:#1f4a3b;--brand-2:#2a6150;--hint-bg:#dfe9e3;--today:#fbf6e8;--today-line:#c79a3a;--scene:linear-gradient(180deg,#f7f4ed 0%,#ebf1ed 45%,#d3e1d9 100%);--l1:rgba(150,184,168,.22);--l2:rgba(47,107,85,.3)}
+[data-season=xmas] .deco i{border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(60,100,85,.25)}
+[data-season=spring]{--bg:#faf0f1;--brand:#7d3a56;--brand-2:#95496a;--hint-bg:#f4e4ea;--today:#fdf4f5;--today-line:#d98aa5;--scene:linear-gradient(180deg,#fdf9f5 0%,#faf0f1 45%,#f1dce3 100%);--l1:rgba(243,207,190,.3);--l2:rgba(201,112,143,.24)}
+[data-season=spring] .deco i{border-radius:80% 0 80% 0;background:#e9a9bd}
+[data-season=summer]{--bg:#eef5ec;--brand:#24624a;--brand-2:#2f7a5d;--hint-bg:#deebe1;--today:#f1f8ee;--today-line:#5fae86;--scene:linear-gradient(180deg,#faf9ee 0%,#eef5ec 45%,#d3e6d9 100%);--l1:rgba(214,226,170,.34);--l2:rgba(63,143,105,.28)}
+[data-season=beach]{--bg:#e9f0ef;--brand:#1b5570;--brand-2:#256a8a;--hint-bg:#d9e8ec;--today:#eef6f8;--today-line:#4f9fbd;--scene:linear-gradient(180deg,#f7f3ec 0%,#e9f0ef 38%,#c9e0e6 100%)}
+[data-season=autumn]{--bg:#f8efe3;--brand:#6f3d20;--brand-2:#874c2a;--hint-bg:#f3e6d6;--today:#fdf5e9;--today-line:#d08a4a;--scene:linear-gradient(180deg,#fcf8f1 0%,#f8efe3 45%,#ecd9c2 100%);--l1:rgba(238,217,176,.34);--l2:rgba(185,113,58,.27)}
+[data-season=autumn] .deco i{border-radius:0 78% 0 78%;background:#c98a50}
 
 @media(prefers-reduced-motion:reduce){.deco i{display:none}}
 @media print{.deco{display:none}}
@@ -226,9 +206,9 @@ h1{display:flex;align-items:center;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.tools,#now,.days,.book,.arrow{display:none!important}body{background:#fff}.board{box-shadow:none}}
-</style></head><body class="day"><div class="deco" id="deco" aria-hidden="true"></div><main>
+</style></head><body class="day"><div class="deco" id="deco" aria-hidden="true"><svg class="land" viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="gl"><stop style="stop-color:var(--l1)"/><stop offset="1" style="stop-color:var(--l2)"/></linearGradient></defs><path fill="url(#gl)" d="M0 70C120 70 230 50 320 0V120H0Z"/><path fill="url(#gl)" d="M0 104C130 104 240 86 320 46V120H0Z"/></svg><svg class="water" viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="gf" x2="0" y2="1"><stop stop-color="#8fc3d6" stop-opacity="0"/><stop offset="1" stop-color="#5fa5c0" stop-opacity=".55"/></linearGradient><linearGradient id="gn" x2="0" y2="1"><stop stop-color="#4f97b5" stop-opacity=".12"/><stop offset="1" stop-color="#1f6888" stop-opacity=".6"/></linearGradient></defs><path fill="url(#gf)" d="M0 14C70 -6 130 -2 190 12S290 26 320 10V120H0Z"/><path fill="url(#gn)" d="M0 66C60 76 120 60 180 54S280 62 320 72V120H0Z"/><path fill="none" stroke="#fff" stroke-opacity=".75" vector-effect="non-scaling-stroke" d="M0 66C60 76 120 60 180 54S280 62 320 72"/></svg></div><main>
 <header class="top">
- <h1><svg class="dove" viewBox="920 195 750 705" fill="currentColor" aria-hidden="true"><path d="M1010 600C1030 560 1075 548 1113 577C1150 604 1190 590 1235 552C1290 505 1345 465 1390 443C1470 408 1570 403 1656 433C1610 437 1570 475 1530 530C1475 610 1400 672 1298 700C1350 785 1450 845 1583 888C1330 905 1130 830 1055 635C1045 610 1030 597 1010 600Z"/><path d="M1152 205C1135 250 1100 280 1050 303C1000 326 965 347 945 390C920 445 935 520 963 578L968 578C970 540 1000 512 1050 484C1110 450 1140 390 1148 325C1120 360 1085 388 1038 416C1110 365 1165 290 1155 205Z"/></svg><span id="title"></span><span class="orn" aria-hidden="true"></span></h1>
+ <h1><svg class="dove" viewBox="920 195 750 705" fill="currentColor" aria-hidden="true"><path d="M1010 600C1030 560 1075 548 1113 577C1150 604 1190 590 1235 552C1290 505 1345 465 1390 443C1470 408 1570 403 1656 433C1610 437 1570 475 1530 530C1475 610 1400 672 1298 700C1350 785 1450 845 1583 888C1330 905 1130 830 1055 635C1045 610 1030 597 1010 600Z"/><path d="M1152 205C1135 250 1100 280 1050 303C1000 326 965 347 945 390C920 445 935 520 963 578L968 578C970 540 1000 512 1050 484C1110 450 1140 390 1148 325C1120 360 1085 388 1038 416C1110 365 1165 290 1155 205Z"/></svg><span id="title"></span></h1>
  <button class="book" id="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>예약하기</button>
 </header>
 <div class="weekbar">
@@ -698,17 +678,17 @@ function checkVersion(){
 }
 checkVersion(); setInterval(checkVersion,60000);
 document.addEventListener('visibilitychange',checkVersion);
-(function(){   // 시즌 테마: 12월 성탄 / 3·4월 벚꽃 / 6·7월 초여름 / 8월 바닷가 / 10·11월 낙엽 / 나머지 기본
+(function(){   // 시즌 테마: 12월 성탄 / 3·4월 벚꽃 / 6·7월 초여름 / 8월 바다 / 10·11월 낙엽 / 나머지는 평소
   var mo=+D.today.slice(5,7);
   var s=mo===12?'xmas':(mo===3||mo===4)?'spring':(mo===6||mo===7)?'summer':mo===8?'beach':(mo===10||mo===11)?'autumn':'';
   if(!s) return;
   document.documentElement.setAttribute('data-season',s);
-  var n={xmas:18,spring:12,autumn:9}[s]||0, box=$('deco');
+  var n={xmas:14,spring:7,autumn:6}[s]||0, box=$('deco');
   for(var i=0;i<n;i++){
-    var p=document.createElement('i'), z=s==='xmas'?4+Math.random()*5:9+Math.random()*6;
+    var p=document.createElement('i'), z=s==='xmas'?4+Math.random()*4:9+Math.random()*5;
     p.style.left=(Math.random()*100)+'%'; p.style.width=p.style.height=z.toFixed(1)+'px';
     p.style.opacity=(.45+Math.random()*.4).toFixed(2);
-    p.style.animationDuration=(11+Math.random()*9).toFixed(1)+'s'; p.style.animationDelay=(-Math.random()*18).toFixed(1)+'s';
+    p.style.animationDuration=(24+Math.random()*14).toFixed(1)+'s'; p.style.animationDelay=(-Math.random()*36).toFixed(1)+'s';
     box.appendChild(p);
   }
 })();
