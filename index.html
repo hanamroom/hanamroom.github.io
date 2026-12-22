@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-dove-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
-<script>var ROOM_VER='4186f99a56c7';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
+<script>var ROOM_VER='a0994d34b184';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -312,6 +312,13 @@ function ko(iso){return +iso.slice(5,7)+'월 '+ +iso.slice(8,10)+'일'}
 function sq(s){return s.split(' ').join('').toLowerCase()}
 function fullName(p){return p.group==='써니힐'?p.group+' '+p.label:p.label}
 day = dow(D.today);
+function take(d){   // 새로 읽은 내용으로 바꾼다. 켜 둔 채 날이 바뀌면, 오늘을 보던 화면은 새 오늘로 옮기고 다른 날을 보던 화면은 그대로 둔다
+  if(d.today!==D.today){
+    var was=dow(D.today), now=dow(d.today), weeks=Math.round((Date.parse(addDays(d.today,-now))-Date.parse(addDays(D.today,-was)))/604800000);
+    if(off<weeks||(off===0&&day===was)){off=0;day=now} else off-=weeks;
+  }
+  D=d;
+}
 
 function build(mon){
   var m={}, conflicts=0, count=0;
@@ -443,14 +450,14 @@ $('bkYes').onclick=function(){
   var key=JSON.stringify(q); q.force=warned===key;
   $('bkErr').hidden=true; bookBusy(true); gen++;
   call('bookRequest',q,function(r){
-    gen++; if(r.data) D=r.data;
+    gen++; if(r.data) take(r.data);
     if(!r.ok){
       var c=r.clash||[]; warned=c.length?key:''; draw();
       return bookFail([r.error].concat(c,c.length?["그래도 예약하면 표에 '겹침'으로 표시되고, 담당자끼리 조율하게 됩니다."]:[]).join(String.fromCharCode(10)));
     }
     $('bk').close(); day=dow(q.date);   // 방금 예약한 날짜를 보여 준다
     off=Math.max(0,Math.min(MAX,Math.round((Date.parse(addDays(q.date,-day))-Date.parse(addDays(D.today,-dow(D.today))))/604800000)));
-    draw(); $('msgs').appendChild(el('p','msg ok','예약했습니다. '+ko(q.date)+' ('+DAYS[day]+') '+q.start+'–'+q.end+(r.clash.length?' · 겹치는 일정이 있어 조율이 필요합니다.':'')));
+    draw(); tell('예약했습니다. '+ko(q.date)+' ('+DAYS[day]+') '+q.start+'–'+q.end+(r.clash.length?' · 겹치는 일정이 있어 조율이 필요합니다.':''),true);
   },function(){gen++;bookFail('예약 결과를 확인하지 못했습니다. 다시 눌러도 같은 예약이 두 번 들어가지 않습니다. 계속 안 되면',true)});
 };
 document.addEventListener('pointerdown',function(e){
@@ -486,8 +493,8 @@ $('askYes').onclick=function(){
   askBusy(true); gen++;
   call('cancelRequest',asking,function(r){
     if(r.ok&&asking.fixed) call('sendAlerts',{},function(){},function(){});   // 카톡은 화면을 기다리게 하지 않고 따로 보낸다. 못 보내면 1시간 안에 서버가 다시 보낸다
-    gen++; $('ask').close(); D=r.data; draw();
-    $('msgs').appendChild(el('p','msg'+(r.ok?' ok':''),r.ok?done:'이미 취소되었거나 내용이 바뀐 예약입니다. 표를 새로 불러왔습니다.'));
+    gen++; $('ask').close(); take(r.data); draw();
+    tell(r.ok?done:'이미 취소되었거나 내용이 바뀐 예약입니다. 표를 새로 불러왔습니다.',r.ok);
   },function(){gen++;askFail('취소하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')});
 };
 
@@ -577,7 +584,7 @@ function blobUrl(u){   // data 주소 → 내려받기용 주소
   return URL.createObjectURL(new Blob([a],{type:'image/png'}));
 }
 $('save').onclick=function(){
-  if(D.error){$('msgs').appendChild(el('p','msg','예약을 모두 읽지 못해 이미지를 만들지 않았습니다. 새로고침한 뒤 다시 눌러 주세요.'));return}
+  if(D.error){tell('예약을 모두 읽지 못해 이미지를 만들지 않았습니다. 새로고침한 뒤 다시 눌러 주세요.');return}
   var bt=$('save'), all=$('scroll').textContent+$('week').textContent+D.title+D.readAt+'기준신청예약고정스케줄교구목자모임시간겹침';
   bt.disabled=true; $('saveText').textContent='만드는 중';
   var fonts=document.fonts?Promise.all([400,500,700,800].map(function(w){return document.fonts.load(w+' 16px "Pretendard Variable"',all)})).catch(function(){}):null;
@@ -587,11 +594,19 @@ $('save').onclick=function(){
     a.href=blobUrl(im.url); a.download=im.name;
     if(matchMedia('(pointer:coarse)').matches){$('shotImg').src=im.url;$('shot').showModal()}   // 휴대폰: 카톡 안에서는 내려받기가 막힐 수 있어 그림을 보여 준다
     else a.click();
-  }).catch(function(){$('msgs').appendChild(el('p','msg','이미지를 만들지 못했습니다. 다시 눌러 주세요.'))})
+  }).catch(function(){tell('이미지를 만들지 못했습니다. 다시 눌러 주세요.')})
     .then(function(){bt.disabled=!!D.cached;$('saveText').textContent='이미지 저장'});
 };
 $('shotNo').onclick=function(){$('shot').close()};
 
+// 한 일을 알리는 글. 자동 새로고침이 화면을 다시 그려도 10초 동안은 남는다
+var notice=null;
+function tell(text,ok){notice={text:text,ok:ok,until:Date.now()+10000};showNotice()}
+function showNotice(){
+  var was=$('msgs').querySelector('[data-notice]'); if(was) was.remove();
+  if(!notice||Date.now()>notice.until) return;
+  var e=el('p','msg'+(notice.ok?' ok':''),notice.text); e.setAttribute('data-notice',''); e.setAttribute('role','status'); $('msgs').appendChild(e);
+}
 function draw(){
   var thisMon=addDays(D.today,-dow(D.today)), mon=addDays(thisMon,off*7), sun=addDays(mon,6), b=build(mon);
   document.title=D.title; $('title').textContent=D.title;
@@ -609,9 +624,10 @@ function draw(){
   }
 
   var ms=$('msgs'); ms.textContent='';
-  if(D.error) ms.appendChild(el('p','msg',D.error+' 아래 표에는 신청 예약이 빠져 있습니다.'));
+  if(D.error) ms.appendChild(el('p','msg',D.error));
   if(D.stale) ms.appendChild(el('p','msg','새 내용을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'));
   if(D.problems.length) ms.appendChild(el('p','msg','확인이 필요해 표에 나오지 않는 신청이 있습니다. 시트 '+D.problems.join(', ')));
+  showNotice();
 
   var t=el('table'), h=el('thead'), tr=el('tr');
   var g0=el('th','g'); g0.setAttribute('aria-hidden','true'); g0.style.background='var(--surface)'; tr.appendChild(g0);
@@ -659,7 +675,7 @@ function refresh(){
   if(busy||document.hidden) return;
   wait(true);
   var mine=gen;
-  call('getData',null,function(d){wait(false);if(mine!==gen)return;D=d;if(press)redraw=true;else draw()},
+  call('getData',null,function(d){wait(false);if(mine!==gen)return;take(d);if(press)redraw=true;else draw()},
     function(){wait(false);D.stale=true;draw()});
 }
 $('reload').onclick=function(){$('reload').classList.add('spin');refresh();if(!busy)wait(false)};   // 직접 눌렀을 때만 아이콘이 돈다(15초마다 하는 자동 확인은 조용히)
