@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-dove-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
-<script>var ROOM_VER='f7bbe24252bc';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
+<script>var ROOM_VER='ed67bf0519cb';var ROOM_API="https://script.google.com/macros/s/AKfycbzvwg4XaKs_RvHT3xM58cIGH2Li_gW7ILWTGSCwil1HLuzNb-glqSOC_G_etvJXtAQ/exec";</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -32,7 +32,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #8fb0ff;outline-offset:2p
 /* 머리 */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 h1{font-size:17px;font-weight:700;margin:0;color:var(--brand)}
-.book{border:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(38,51,77,.7);transition:background .15s,transform .15s}
+.book{border:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px 0 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(38,51,77,.7);transition:background .15s,transform .15s}
 .book:hover{background:var(--brand-2)}
 .book:active{transform:translateY(1px)}
 .book svg{width:18px;height:18px}
@@ -40,8 +40,9 @@ h1{font-size:17px;font-weight:700;margin:0;color:var(--brand)}
 /* 주 이동 */
 .weekbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:6px}
 .wknav{display:flex;align-items:center;gap:6px}
-.arrow{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:22px;line-height:1}
-.wk{display:flex;align-items:baseline;gap:10px;min-width:0}
+.arrow{width:44px;height:44px;padding:0;display:grid;place-items:center}
+.arrow svg{width:22px;height:22px}   /* 꺾쇠는 뾰족한 쪽으로 0.5만큼 치우치게 그려 눈에 가운데로 보인다 */
+.wk{display:flex;align-items:center;gap:10px;min-width:0}
 #week{font-size:clamp(24px,3.2vw,34px);font-weight:800;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
 #hint{font-size:13px;font-weight:700;color:var(--brand);background:#dfe5f1;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .sub{display:flex;align-items:center;gap:6px;min-height:30px}
@@ -51,12 +52,12 @@ h1{font-size:17px;font-weight:700;margin:0;color:var(--brand)}
 .seg{display:none;padding:4px;border-radius:999px;background:var(--hint-bg,#dfe5f1)}
 .seg button{min-height:38px;padding:0 18px;border:0;background:none;color:var(--brand);white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--brand);color:#fff}
-#save{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;white-space:nowrap}
+#save{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 19px 0 15px;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;white-space:nowrap}
 .tools svg{width:19px;height:19px;flex:none}
 #reload{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border:0;background:var(--hint-bg,#dfe5f1);color:var(--brand)}
 #reload.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.status{color:#5b647b;font-size:13.5px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.status{color:#4d566c;font-size:13.5px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
 .status b{color:var(--hit);font-weight:700}
 .msg{background:var(--hit-bg);color:#a51f1f;padding:12px 14px;border-radius:12px;margin:0 0 12px;font-size:14px}
 
@@ -166,56 +167,83 @@ dialog p{margin:0}
 .row .c{padding:9px 12px 9px 0}
 .none{display:block;color:#a3aabb;font-size:13.5px;padding-top:6px}
 
-/* 시즌 테마: 날짜를 보고 html[data-season] 을 붙인다. 카드뉴스 앱(app/seasons.css)과 색과 모양이 같다. 일정 색(고정 파랑·겹침 빨강)은 바꾸지 않는다 */
+/* 시즌 테마: 날짜를 보고 html[data-season] 을 붙인다(seasonOf). 일정 색(고정 파랑·겹침 빨강)은 바꾸지 않고, 빨강은 겹침·취소에만 쓴다.
+   휴대폰은 목록이 아래를 덮으므로 계절 색은 윗부분에서 보이게 한다 */
 main{position:relative;z-index:1}
 h1{display:flex;align-items:center;gap:8px}
-.dove{flex:none;width:28px;height:26px}   /* 교회 CI의 비둘기. 계절 색을 따라간다 */
+.dove{flex:none;width:28px;height:26px;margin:-2px 0 0 -1px}   /* 교회 CI의 비둘기. 계절 색을 따라간다. 꼬리가 아래로 무거워 살짝 올린다 */
 #hint{background:var(--hint-bg)}
 .deco{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--scene)}
 .deco svg{position:absolute;left:0;bottom:0;width:100%;height:34%}
-.deco .water,[data-season=beach] .deco .land{display:none}
-[data-season=beach] .deco .water{display:block}
-.deco i{position:absolute;top:-24px;display:block;animation:fall linear infinite}   /* 성탄 눈, 봄 꽃잎, 가을 낙엽만 내린다 */
+.deco .water,.deco .noel,.deco .star,.cap,[data-season=beach] .deco .land,[data-season=noel] .deco .land{display:none}
+[data-season=beach] .deco .water,[data-season=noel] .deco .noel{display:block}
+.deco i{position:absolute;top:-24px;display:block;animation:fall linear infinite}   /* 눈, 꽃잎, 낙엽만 내린다 */
 @keyframes fall{to{transform:translate3d(48px,105vh,0) rotate(260deg)}}
 :root{--hint-bg:#e3e9f0;--scene:linear-gradient(160deg,#fbf8f3 0%,#f3f3f2 50%,#e6ebf1 100%);--l1:rgba(201,184,164,.1);--l2:rgba(91,126,168,.26)}
-[data-season=xmas]{--bg:#ebf1ed;--brand:#1f4a3b;--brand-2:#2a6150;--hint-bg:#dfe9e3;--today:#fbf6e8;--today-line:#c79a3a;--scene:linear-gradient(180deg,#f7f4ed 0%,#ebf1ed 45%,#d3e1d9 100%);--l1:rgba(150,184,168,.22);--l2:rgba(47,107,85,.3)}
-[data-season=xmas] .deco i{border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(60,100,85,.25)}
-[data-season=spring]{--bg:#faf0f1;--brand:#7d3a56;--brand-2:#95496a;--hint-bg:#f4e4ea;--today:#fdf4f5;--today-line:#d98aa5;--scene:linear-gradient(180deg,#fdf9f5 0%,#faf0f1 45%,#f1dce3 100%);--l1:rgba(243,207,190,.3);--l2:rgba(201,112,143,.24)}
-[data-season=spring] .deco i{border-radius:80% 0 80% 0;background:#e9a9bd}
-[data-season=summer]{--bg:#eef5ec;--brand:#24624a;--brand-2:#2f7a5d;--hint-bg:#deebe1;--today:#f1f8ee;--today-line:#5fae86;--scene:linear-gradient(180deg,#faf9ee 0%,#eef5ec 45%,#d3e6d9 100%);--l1:rgba(214,226,170,.34);--l2:rgba(63,143,105,.28)}
-[data-season=beach]{--bg:#e9f0ef;--brand:#1b5570;--brand-2:#256a8a;--hint-bg:#d9e8ec;--today:#eef6f8;--today-line:#4f9fbd;--scene:linear-gradient(180deg,#f7f3ec 0%,#e9f0ef 38%,#c9e0e6 100%)}
-[data-season=autumn]{--bg:#f8efe3;--brand:#6f3d20;--brand-2:#874c2a;--hint-bg:#f3e6d6;--today:#fdf5e9;--today-line:#d08a4a;--scene:linear-gradient(180deg,#fcf8f1 0%,#f8efe3 45%,#ecd9c2 100%);--l1:rgba(238,217,176,.34);--l2:rgba(185,113,58,.27)}
-[data-season=autumn] .deco i{border-radius:0 78% 0 78%;background:#c98a50}
+[data-season=winter]{--bg:#cfe4f7;--brand:#1d4b7a;--brand-2:#28609a;--hint-bg:#d9e9f8;--today:#eef6fe;--today-line:#5b9bd5;--scene:linear-gradient(180deg,#c3ddf5 0%,#e4f0fb 45%,#f6fafe 100%);--l1:rgba(255,255,255,.7);--l2:rgba(120,170,216,.45)}
+[data-season=winter] .deco i{border-radius:50%;background:#fff}
+[data-season=spring]{--bg:#ffd9e4;--brand:#8c2f56;--brand-2:#a83d6a;--hint-bg:#fde3eb;--today:#fff3f6;--today-line:#ee86a8;--scene:linear-gradient(180deg,#ffd3e0 0%,#ffeaf0 45%,#fff6f2 100%);--l1:rgba(255,205,218,.6);--l2:rgba(240,130,165,.42)}
+[data-season=spring] .deco i{border-radius:80% 0 80% 0;background:#f58fb0}
+[data-season=spring] .deco i:nth-child(3n){background:#fff}
+[data-season=summer]{--bg:#c9efd2;--brand:#14633f;--brand-2:#1c7d51;--hint-bg:#d6f2dd;--today:#effbf1;--today-line:#3fb573;--scene:linear-gradient(180deg,#bdebc9 0%,#e1f7e2 45%,#f8fceb 100%);--l1:rgba(205,236,150,.6);--l2:rgba(60,176,110,.45)}
+[data-season=beach]{--bg:#b5e4f3;--brand:#0d5a7d;--brand-2:#14739e;--hint-bg:#d0edf6;--today:#ecf8fc;--today-line:#2fa5cf;--scene:linear-gradient(180deg,#a6def1 0%,#d9f2f8 40%,#fff6e3 66%)}
+[data-season=autumn]{--bg:#f7deb5;--brand:#7a2f22;--brand-2:#963d2d;--hint-bg:#fae7c8;--today:#fff7e8;--today-line:#d9a02e;--scene:linear-gradient(180deg,#f6d9a8 0%,#fcedd0 45%,#fff8ec 100%);--l1:rgba(240,205,130,.55);--l2:rgba(190,84,58,.4)}
+[data-season=autumn] .deco i{border-radius:0 78% 0 78%;background:#b9432f}
+[data-season=autumn] .deco i:nth-child(3n){background:#dba531}
+/* 성탄 특별 (12/14~27): 초록 밤하늘에 종이별과 유리 방울. 와인빛(--wine)은 예약하기·고른 날·방울에만 쓴다. 겹침의 밝은 빨강보다 어둡게 둔다 */
+[data-season=noel]{--bg:#0b4636;--brand:#0f5240;--brand-2:#17684f;--hint-bg:#dcefe5;--today:#fff8e4;--today-line:#e8b93f;--wine:#a81c32;--scene:linear-gradient(180deg,#0a4133 0%,#12614a 50%,#3f9674 100%)}
+[data-season=noel] .deco i{border-radius:50%;background:#fff}
+[data-season=noel] .deco .noel{height:max(190px,13.2vw)}
+[data-season=noel] .deco .star{display:block;left:58%;top:0;bottom:auto;width:300px;height:170px;margin-left:-150px}
+@media screen{
+[data-season=noel] h1,[data-season=noel] #week{color:#fff}
+[data-season=noel] .status{color:#d5ebe0}
+[data-season=noel] .status b{color:#ffc2ba}
+[data-season=noel] .book{background:var(--wine);color:#fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+[data-season=noel] .book:hover{background:#bd2740}
+[data-season=noel] .arrow,[data-season=noel] #save,[data-season=noel] .days button{border-color:transparent}
+[data-season=noel] #now{background:#fff;border-color:#fff;color:var(--brand)}
+[data-season=noel] .days button[aria-pressed=true]:not(.warn){background:var(--wine);color:#fff}
+[data-season=noel] .days button[aria-pressed=true]:not(.warn) small{color:#ffdbe0}
+[data-season=noel] .days .is-today[aria-pressed=true]:not(.warn)::after{background:#ffd66b}
+[data-season=noel] main{padding-bottom:170px}   /* 끝까지 내리면 눈 언덕이 보인다 */
+[data-season=noel] .cap{display:block;position:relative;z-index:4;height:17px;margin:0 7px -9px;pointer-events:none}   /* 표 위에 쌓인 눈 */
+[data-season=noel] .cap svg{display:block;width:100%;height:100%}
+}
 
 @media(prefers-reduced-motion:reduce){.deco i{display:none}}
 @media print{.deco{display:none}}
 
+@media(max-width:1000px){
+ [data-season=noel] .deco .star{left:56.5%;width:144px;height:81.6px;margin-left:-72px}
+ [data-season=noel] .ball{display:none}   /* 좁으면 별만 제목과 버튼 사이에 */
+}
 @media(max-width:760px){
  main{padding:16px 14px 36px}
  .top{margin-bottom:14px}
- .book{min-height:42px;padding:0 18px;font-size:14.5px}
+ .book{min-height:42px;padding:0 18px 0 14px;font-size:14.5px}
  .weekbar{gap:10px}
  .wknav{width:100%;justify-content:space-between}
  .wk{flex-direction:column;align-items:center;gap:4px}
  #week{font-size:23px}
  .tools{margin-left:0;width:100%}
  .seg{display:flex;flex:1.15}.seg button{flex:1;padding:0 6px}
- #save{flex:1;padding:0 8px}
+ #save{flex:1;padding:0 10px 0 6px}
  body.day .days{display:grid}body.day .list{display:block}body.day .board{display:none}
  table{min-width:960px}.p{width:96px}.g{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.tools,#now,.days,.book,.arrow{display:none!important}body{background:#fff}.board{box-shadow:none}}
-</style></head><body class="day"><div class="deco" id="deco" aria-hidden="true"><svg class="land" viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="gl"><stop style="stop-color:var(--l1)"/><stop offset="1" style="stop-color:var(--l2)"/></linearGradient></defs><path fill="url(#gl)" d="M0 70C120 70 230 50 320 0V120H0Z"/><path fill="url(#gl)" d="M0 104C130 104 240 86 320 46V120H0Z"/></svg><svg class="water" viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="gf" x2="0" y2="1"><stop stop-color="#8fc3d6" stop-opacity="0"/><stop offset="1" stop-color="#5fa5c0" stop-opacity=".55"/></linearGradient><linearGradient id="gn" x2="0" y2="1"><stop stop-color="#4f97b5" stop-opacity=".12"/><stop offset="1" stop-color="#1f6888" stop-opacity=".6"/></linearGradient></defs><path fill="url(#gf)" d="M0 14C70 -6 130 -2 190 12S290 26 320 10V120H0Z"/><path fill="url(#gn)" d="M0 66C60 76 120 60 180 54S280 62 320 72V120H0Z"/><path fill="none" stroke="#fff" stroke-opacity=".75" vector-effect="non-scaling-stroke" d="M0 66C60 76 120 60 180 54S280 62 320 72"/></svg></div><main>
+</style></head><body class="day"><div class="deco" id="deco" aria-hidden="true"><svg class="land" viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="gl"><stop style="stop-color:var(--l1)"/><stop offset="1" style="stop-color:var(--l2)"/></linearGradient></defs><path fill="url(#gl)" d="M0 70C120 70 230 50 320 0V120H0Z"/><path fill="url(#gl)" d="M0 104C130 104 240 86 320 46V120H0Z"/></svg><svg class="water" viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="gf" x2="0" y2="1"><stop stop-color="#8fc3d6" stop-opacity="0"/><stop offset="1" stop-color="#5fa5c0" stop-opacity=".55"/></linearGradient><linearGradient id="gn" x2="0" y2="1"><stop stop-color="#4f97b5" stop-opacity=".12"/><stop offset="1" stop-color="#1f6888" stop-opacity=".6"/></linearGradient></defs><path fill="url(#gf)" d="M0 14C70 -6 130 -2 190 12S290 26 320 10V120H0Z"/><path fill="url(#gn)" d="M0 66C60 76 120 60 180 54S280 62 320 72V120H0Z"/><path fill="none" stroke="#fff" stroke-opacity=".75" vector-effect="non-scaling-stroke" d="M0 66C60 76 120 60 180 54S280 62 320 72"/></svg><svg class="noel" viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice"><path fill="#1c7056" d="M90 70.0L98.1 94.4Q90 97.3 81.9 94.4ZM90 83.9L101.6 110.6Q90 113.5 78.4 110.6ZM90 99.0L104.5 128.0Q90 130.9 75.5 128.0Z"/><path fill="#fff" d="M90 70.0L93.8 81.6Q91.5 79.3 90 82.8Q88.3 79.3 86.2 81.6Z"/><path fill="#1c7056" d="M128 80.0L134.2 98.5Q128 100.7 121.8 98.5ZM128 90.6L136.8 110.8Q128 113.0 119.2 110.8ZM128 102.0L139.0 124.0Q128 126.2 117.0 124.0Z"/><path fill="#fff" d="M128 80.0L130.9 88.8Q129.1 87.0 128 89.7Q126.7 87.0 125.1 88.8Z"/><path fill="#1c7056" d="M330 72.0L337.0 93.0Q330 95.5 323.0 93.0ZM330 84.0L340.0 107.0Q330 109.5 320.0 107.0ZM330 97.0L342.5 122.0Q330 124.5 317.5 122.0Z"/><path fill="#fff" d="M330 72.0L333.2 82.0Q331.2 80.0 330 83.0Q328.5 80.0 326.8 82.0Z"/><path fill="#1c7056" d="M560 72.0L567.8 95.5Q560 98.3 552.2 95.5ZM560 85.4L571.2 111.2Q560 114.0 548.8 111.2ZM560 100.0L574.0 128.0Q560 130.8 546.0 128.0Z"/><path fill="#fff" d="M560 72.0L563.6 83.2Q561.4 81.0 560 84.3Q558.3 81.0 556.4 83.2Z"/><path fill="#1c7056" d="M596 88.0L601.9 105.6Q596 107.7 590.1 105.6ZM596 98.1L604.4 117.4Q596 119.5 587.6 117.4ZM596 109.0L606.5 130.0Q596 132.1 585.5 130.0Z"/><path fill="#fff" d="M596 88.0L598.7 96.4Q597.0 94.7 596 97.2Q594.7 94.7 593.3 96.4Z"/><path fill="#1c7056" d="M845 62.0L853.4 87.2Q845 90.2 836.6 87.2ZM845 76.4L857.0 104.0Q845 107.0 833.0 104.0ZM845 92.0L860.0 122.0Q845 125.0 830.0 122.0Z"/><path fill="#fff" d="M845 62.0L848.9 74.0Q846.5 71.6 845 75.2Q843.2 71.6 841.1 74.0Z"/><path fill="#1c7056" d="M884 76.0L890.2 94.5Q884 96.7 877.8 94.5ZM884 86.6L892.8 106.8Q884 109.0 875.2 106.8ZM884 98.0L895.0 120.0Q884 122.2 873.0 120.0Z"/><path fill="#fff" d="M884 76.0L886.9 84.8Q885.1 83.0 884 85.7Q882.7 83.0 881.1 84.8Z"/><path fill="#1c7056" d="M1090 68.0L1097.3 89.8Q1090 92.4 1082.7 89.8ZM1090 80.5L1100.4 104.4Q1090 107.0 1079.6 104.4ZM1090 94.0L1103.0 120.0Q1090 122.6 1077.0 120.0Z"/><path fill="#fff" d="M1090 68.0L1093.4 78.4Q1091.3 76.3 1090 79.4Q1088.4 76.3 1086.6 78.4Z"/><path fill="#1c7056" d="M1290 50.0L1298.7 76.0Q1290 79.1 1281.3 76.0ZM1290 64.9L1302.4 93.4Q1290 96.5 1277.6 93.4ZM1290 81.0L1305.5 112.0Q1290 115.1 1274.5 112.0Z"/><path fill="#fff" d="M1290 50.0L1294.0 62.4Q1291.5 59.9 1290 63.6Q1288.1 59.9 1286.0 62.4Z"/><path fill="#1c7056" d="M1330 64.0L1336.4 83.3Q1330 85.6 1323.6 83.3ZM1330 75.0L1339.2 96.2Q1330 98.5 1320.8 96.2ZM1330 87.0L1341.5 110.0Q1330 112.3 1318.5 110.0Z"/><path fill="#fff" d="M1330 64.0L1333.0 73.2Q1331.2 71.4 1330 74.1Q1328.6 71.4 1327.0 73.2Z"/><path fill="#cfe6db" d="M0 124C220 104 420 138 660 128S1120 96 1440 112V190H0Z"/><path fill="#0d4a39" d="M40 74.0L52.9 112.6Q40 117.2 27.1 112.6ZM40 96.1L58.4 138.4Q40 143.0 21.6 138.4ZM40 120.0L63.0 166.0Q40 170.6 17.0 166.0Z"/><path fill="#fff" d="M40 74.0L46.0 92.4Q42.3 88.7 40 94.2Q37.2 88.7 34.0 92.4Z"/><path fill="#0d4a39" d="M215 84.0L225.6 115.9Q215 119.7 204.4 115.9ZM215 102.2L230.2 137.2Q215 141.0 199.8 137.2ZM215 122.0L234.0 160.0Q215 163.8 196.0 160.0Z"/><path fill="#fff" d="M215 84.0L219.9 99.2Q216.9 96.2 215 100.7Q212.7 96.2 210.1 99.2Z"/><path fill="#0d4a39" d="M470 100.0L479.8 129.4Q470 132.9 460.2 129.4ZM470 116.8L484.0 149.0Q470 152.5 456.0 149.0ZM470 135.0L487.5 170.0Q470 173.5 452.5 170.0Z"/><path fill="#fff" d="M470 100.0L474.6 114.0Q471.8 111.2 470 115.4Q467.9 111.2 465.4 114.0Z"/><path fill="#0d4a39" d="M648 72.0L661.4 112.3Q648 117.1 634.6 112.3ZM648 95.0L667.2 139.2Q648 144.0 628.8 139.2ZM648 120.0L672.0 168.0Q648 172.8 624.0 168.0Z"/><path fill="#fff" d="M648 72.0L654.2 91.2Q650.4 87.4 648 93.1Q645.1 87.4 641.8 91.2Z"/><path fill="#0d4a39" d="M700 102.0L709.0 128.9Q700 132.1 691.0 128.9ZM700 117.4L712.8 146.8Q700 150.0 687.2 146.8ZM700 134.0L716.0 166.0Q700 169.2 684.0 166.0Z"/><path fill="#fff" d="M700 102.0L704.2 114.8Q701.6 112.2 700 116.1Q698.1 112.2 695.8 114.8Z"/><path fill="#0d4a39" d="M800 90.0L810.1 120.2Q800 123.8 789.9 120.2ZM800 107.3L814.4 140.4Q800 144.0 785.6 140.4ZM800 126.0L818.0 162.0Q800 165.6 782.0 162.0Z"/><path fill="#fff" d="M800 90.0L804.7 104.4Q801.8 101.5 800 105.8Q797.8 101.5 795.3 104.4Z"/><path fill="#0d4a39" d="M1000 92.0L1009.2 119.7Q1000 123.0 990.8 119.7ZM1000 107.8L1013.2 138.2Q1000 141.5 986.8 138.2ZM1000 125.0L1016.5 158.0Q1000 161.3 983.5 158.0Z"/><path fill="#fff" d="M1000 92.0L1004.3 105.2Q1001.6 102.6 1000 106.5Q998.0 102.6 995.7 105.2Z"/><path fill="#0d4a39" d="M1190 64.0L1202.3 101.0Q1190 105.4 1177.7 101.0ZM1190 85.1L1207.6 125.6Q1190 130.0 1172.4 125.6ZM1190 108.0L1212.0 152.0Q1190 156.4 1168.0 152.0Z"/><path fill="#fff" d="M1190 64.0L1195.7 81.6Q1192.2 78.1 1190 83.4Q1187.4 78.1 1184.3 81.6Z"/><path fill="#0d4a39" d="M1240 90.0L1248.7 116.0Q1240 119.1 1231.3 116.0ZM1240 104.9L1252.4 133.4Q1240 136.5 1227.6 133.4ZM1240 121.0L1255.5 152.0Q1240 155.1 1224.5 152.0Z"/><path fill="#fff" d="M1240 90.0L1244.0 102.4Q1241.5 99.9 1240 103.6Q1238.1 99.9 1236.0 102.4Z"/><path fill="#0d4a39" d="M1410 66.0L1421.8 101.3Q1410 105.5 1398.2 101.3ZM1410 86.2L1426.8 124.8Q1410 129.0 1393.2 124.8ZM1410 108.0L1431.0 150.0Q1410 154.2 1389.0 150.0Z"/><path fill="#fff" d="M1410 66.0L1415.5 82.8Q1412.1 79.4 1410 84.5Q1407.5 79.4 1404.5 82.8Z"/><path fill="#f7fbf9" d="M0 160C240 142 440 176 720 164S1200 134 1440 150V190H0Z"/></svg><svg class="star" viewBox="0 0 300 170"><defs><radialGradient id="gs"><stop stop-color="#ffe9a8" stop-opacity=".4"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient><radialGradient id="gb" cx=".36" cy=".3" r=".8"><stop stop-color="#e0525f"/><stop offset=".45" stop-color="#b01e33"/><stop offset="1" stop-color="#6f0f20"/></radialGradient></defs><g class="ball"><path stroke="#fff" stroke-opacity=".4" d="M72 0V45"/><rect x="69" y="44" width="6" height="6" rx="1.5" fill="#f3cd72"/><circle cx="72" cy="66" r="17" fill="url(#gb)"/><ellipse cx="65.9" cy="58.9" rx="3.4" ry="2.2" fill="#fff" opacity=".7" transform="rotate(-38 65.9 58.9)"/></g><g class="ball"><path stroke="#fff" stroke-opacity=".4" d="M226 0V95"/><rect x="223" y="94" width="6" height="6" rx="1.5" fill="#f3cd72"/><circle cx="226" cy="112" r="13" fill="url(#gb)"/><ellipse cx="221.3" cy="106.5" rx="2.6" ry="1.7" fill="#fff" opacity=".7" transform="rotate(-38 221.3 106.5)"/></g><path stroke="#fff" stroke-opacity=".4" d="M150 0V40"/><circle cx="150" cy="92" r="74" fill="url(#gs)"/><path fill="#f0c765" d="M150 92L155.0 80.0L170.5 71.5ZM150 92L162.0 97.0L170.5 112.5ZM150 92L145.0 104.0L129.5 112.5ZM150 92L138.0 87.0L129.5 71.5Z"/><path fill="#c9953a" d="M150 92L170.5 71.5L162.0 87.0ZM150 92L170.5 112.5L155.0 104.0ZM150 92L129.5 112.5L138.0 97.0ZM150 92L129.5 71.5L145.0 80.0Z"/><path fill="#fff0c2" d="M150 92L140.1 82.1L150.0 40.0ZM150 92L159.9 82.1L192.0 92.0ZM150 92L159.9 101.9L150.0 144.0ZM150 92L140.1 101.9L108.0 92.0Z"/><path fill="#e9b94f" d="M150 92L150.0 40.0L159.9 82.1ZM150 92L192.0 92.0L159.9 101.9ZM150 92L150.0 144.0L140.1 101.9ZM150 92L108.0 92.0L140.1 82.1Z"/></svg></div><main>
 <header class="top">
  <h1><svg class="dove" viewBox="920 195 750 705" fill="currentColor" aria-hidden="true"><path d="M1010 600C1030 560 1075 548 1113 577C1150 604 1190 590 1235 552C1290 505 1345 465 1390 443C1470 408 1570 403 1656 433C1610 437 1570 475 1530 530C1475 610 1400 672 1298 700C1350 785 1450 845 1583 888C1330 905 1130 830 1055 635C1045 610 1030 597 1010 600Z"/><path d="M1152 205C1135 250 1100 280 1050 303C1000 326 965 347 945 390C920 445 935 520 963 578L968 578C970 540 1000 512 1050 484C1110 450 1140 390 1148 325C1120 360 1085 388 1038 416C1110 365 1165 290 1155 205Z"/></svg><span id="title"></span></h1>
  <button class="book" id="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>예약하기</button>
 </header>
 <div class="weekbar">
  <div class="wknav">
-  <button class="arrow" id="prev" aria-label="이전 주">‹</button>
+  <button class="arrow" id="prev" aria-label="이전 주"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
   <div class="wk"><span id="week" aria-live="polite"></span><span class="sub"><span id="hint"></span><button id="now">이번 주로</button></span></div>
-  <button class="arrow" id="next" aria-label="다음 주">›</button>
+  <button class="arrow" id="next" aria-label="다음 주"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
  </div>
  <div class="tools">
   <div class="seg" role="group" aria-label="보기"><button id="vDay">하루</button><button id="vWeek">한 주</button></div>
@@ -226,6 +254,7 @@ h1{display:flex;align-items:center;gap:8px}
 <p class="status"><span id="status"></span><br>장소 칸의 빈 곳을 꾹 누르면 예약, 예약이나 고정 일정을 꾹 누르면 취소할 수 있습니다.</p>
 <div id="msgs"></div>
 <div class="days" id="days"></div>
+<div class="cap" aria-hidden="true"><svg viewBox="0 0 400 17" preserveAspectRatio="none"><path fill="#fff" d="M0 17C2 7 14 8 28 8C52 8 60 2 92 2C126 2 134 8 168 7C196 6 204 4 232 5C262 6 272 1 306 1C338 1 344 8 372 8C388 8 398 8 400 17Z"/></svg></div>
 <div class="list" id="list"></div>
 <div class="board" id="scroll"></div>
 <div class="legend"><span><i style="background:var(--ink)"></i>신청 예약</span><span><i style="background:var(--fixed)"></i>고정 스케줄</span><span><i style="background:var(--common);opacity:.5"></i>교구목자모임</span><span><i style="background:var(--hit)"></i>시간 겹침</span></div>
@@ -271,6 +300,11 @@ function call(name,arg,ok,fail){
     },fail);
 }
 var DAYS = ['월','화','수','목','금','토','주일'], MAX = D.weeksAhead, off = 0, day, dayMode = true;
+function seasonOf(d){   // 12/14~27 성탄 특별 / 나머지 12월 겨울 / 3·4월 벚꽃 / 6·7월 초여름 / 8월 바다 / 10·11월 낙엽 / 그 밖은 평소
+  var m=+d.slice(5,7), n=+d.slice(8,10);
+  if(m===12) return n>=14&&n<=27?'noel':'winter';
+  return {3:'spring',4:'spring',6:'summer',7:'summer',8:'beach',10:'autumn',11:'autumn'}[m]||'';
+}
 function nth_(iso) { return Math.floor((+iso.slice(8, 10) - 1) / 7) + 1; }
 function addDays_(iso, n) {
   var t = new Date(iso + 'T00:00:00Z');
@@ -587,7 +621,26 @@ function showNotice(){
   if(!notice||Date.now()>notice.until) return;
   var e=el('p','msg'+(notice.ok?' ok':''),notice.text); e.setAttribute('data-notice',''); e.setAttribute('role','status'); $('msgs').appendChild(e);
 }
+var season='';
+function dress(){   // 테마 입히기. 켜 둔 채 날이 바뀌어도 따라간다
+  var s=seasonOf(D.today), root=document.documentElement, box=$('deco');
+  if(s===season) return;
+  season=s;
+  if(s) root.setAttribute('data-season',s); else root.removeAttribute('data-season');
+  var meta=document.querySelector('meta[name=theme-color]');
+  if(meta) meta.content=s?getComputedStyle(root).getPropertyValue('--bg').trim():'#26334d';
+  box.querySelectorAll('i').forEach(function(p){p.remove()});
+  var snow=s==='noel'||s==='winter', n={noel:34,winter:30,spring:18,autumn:16}[s]||0;
+  for(var i=0;i<n;i++){
+    var p=document.createElement('i'), z=snow?3+Math.random()*6:11+Math.random()*9;
+    p.style.left=(Math.random()*104-4)+'%'; p.style.width=p.style.height=z.toFixed(1)+'px';
+    p.style.opacity=((s==='noel'?.35:.55)+Math.random()*.4).toFixed(2);
+    p.style.animationDuration=(20+Math.random()*14).toFixed(1)+'s'; p.style.animationDelay=(-Math.random()*34).toFixed(1)+'s';
+    box.appendChild(p);
+  }
+}
 function draw(){
+  dress();
   var thisMon=addDays(D.today,-dow(D.today)), mon=addDays(thisMon,off*7), sun=addDays(mon,6), b=build(mon);
   document.title=D.title; $('title').textContent=D.title;
   $('week').textContent=ko(mon)+' – '+(mon.slice(5,7)===sun.slice(5,7)?+sun.slice(8,10)+'일':ko(sun));
@@ -678,20 +731,6 @@ function checkVersion(){
 }
 checkVersion(); setInterval(checkVersion,60000);
 document.addEventListener('visibilitychange',checkVersion);
-(function(){   // 시즌 테마: 12월 성탄 / 3·4월 벚꽃 / 6·7월 초여름 / 8월 바다 / 10·11월 낙엽 / 나머지는 평소
-  var mo=+D.today.slice(5,7);
-  var s=mo===12?'xmas':(mo===3||mo===4)?'spring':(mo===6||mo===7)?'summer':mo===8?'beach':(mo===10||mo===11)?'autumn':'';
-  if(!s) return;
-  document.documentElement.setAttribute('data-season',s);
-  var n={xmas:14,spring:7,autumn:6}[s]||0, box=$('deco');
-  for(var i=0;i<n;i++){
-    var p=document.createElement('i'), z=s==='xmas'?4+Math.random()*4:9+Math.random()*5;
-    p.style.left=(Math.random()*100)+'%'; p.style.width=p.style.height=z.toFixed(1)+'px';
-    p.style.opacity=(.45+Math.random()*.4).toFixed(2);
-    p.style.animationDuration=(24+Math.random()*14).toFixed(1)+'s'; p.style.animationDelay=(-Math.random()*36).toFixed(1)+'s';
-    box.appendChild(p);
-  }
-})();
 draw();
 if(D.cached) refresh();
 </script></body></html>
